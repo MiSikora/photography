@@ -1,0 +1,21 @@
+{
+  "id": "23",
+  "revision": "a6f5a23d6f4a547e0b3e3740",
+  "topics": [
+    "Squares"
+  ],
+  "variants": [
+    {
+      "width": 480,
+      "height": 480
+    },
+    {
+      "width": 960,
+      "height": 960
+    },
+    {
+      "width": 1260,
+      "height": 1260
+    }
+  ]
+}

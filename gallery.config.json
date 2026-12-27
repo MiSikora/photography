@@ -1,0 +1,29 @@
+{
+  "Motifs": [
+    "Blur",
+    "Color match",
+    "Dream",
+    "Frame",
+    "Geometry",
+    "Nightlife",
+    "Reflection",
+    "Repetition",
+    "Shadow",
+    "Silhouette",
+    "Space"
+  ],
+  "People": ["Crowd", "Gesture", "Glimpse", "Group", "Pair", "Solo", "Trace"],
+  "Colors": [
+    "B&W",
+    "Black",
+    "Blue",
+    "Brown",
+    "Green",
+    "Orange",
+    "Pink",
+    "Purple",
+    "Red",
+    "White",
+    "Yellow"
+  ]
+}

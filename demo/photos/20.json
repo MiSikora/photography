@@ -1,0 +1,21 @@
+{
+  "id": "20",
+  "revision": "26dbc675ab6e30f02d76965a",
+  "topics": [
+    "Lines"
+  ],
+  "variants": [
+    {
+      "width": 270,
+      "height": 480
+    },
+    {
+      "width": 540,
+      "height": 960
+    },
+    {
+      "width": 810,
+      "height": 1440
+    }
+  ]
+}

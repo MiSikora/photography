@@ -1,0 +1,21 @@
+{
+  "id": "30",
+  "revision": "ef6edbe4701ccdc6b1701ab4",
+  "topics": [
+    "Circles"
+  ],
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 960,
+      "height": 1440
+    }
+  ]
+}

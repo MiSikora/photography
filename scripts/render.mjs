@@ -1,0 +1,98 @@
+import { base } from "./config.mjs";
+
+const title = "Photography";
+const escapeHtml = (text) =>
+  String(text).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
+
+function renderTile(photo, index, photos, slugs) {
+  const variants = photo.variants;
+  const largest = variants.at(-1);
+  const alt = photo.alt || `Photo ${index + 1} of ${photos.length}`;
+  const srcset = variants
+    .map((variant) => `${variant.url} ${variant.width}w`)
+    .join(", ");
+  const tags = photo.themeSlugs.filter((slug) => slugs.has(slug));
+  return `<a class="tile" data-themes="${tags.join(" ")}" href="${escapeHtml(largest.url)}" style="--ratio:${largest.width} / ${largest.height}">
+      <img src="${escapeHtml(largest.url)}" srcset="${escapeHtml(srcset)}"
+        sizes="(max-width: 540px) 92vw, 35vw" width="${largest.width}" height="${largest.height}"
+        alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
+    </a>`;
+}
+
+function renderThemes(themes) {
+  if (!themes.length) return "";
+  const groups = Map.groupBy(themes, (t) => t.group);
+  const flat = themes.length <= 6 || groups.size === 1;
+  const links = (items) =>
+    items
+      .map(
+        ({ name, slug }) =>
+          `<a href="${base}/?theme=${slug}" data-theme="${slug}">${escapeHtml(name)}</a>`,
+      )
+      .join("\n");
+  const buttons = [],
+    panels = [];
+  if (!flat) {
+    for (const [name, items] of groups) {
+      const id = "themes-" + buttons.length;
+      buttons.push(
+        `<button aria-expanded="false" aria-controls="${id}">${escapeHtml(name)}<span></span></button>`,
+      );
+      panels.push(
+        `<div class="theme-panel" id="${id}" hidden>${links(items)}</div>`,
+      );
+    }
+  }
+  return `<nav class="themes" aria-label="Themes">
+ <a class="all" href="${base}/" aria-current="page">All photos</a>
+ <div class="theme-rail">${flat ? links(themes.toSorted((a, b) => a.name.localeCompare(b.name, "en"))) : buttons.join("\n")}</div>
+ ${panels.join("\n")}
+ </nav>`;
+}
+
+export function renderPage({ photos, themes }) {
+  const slugs = new Set(themes.map((t) => t.slug));
+  const tiles = photos
+    .map((photo, i) => renderTile(photo, i, photos, slugs))
+    .join("\n");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  <link rel="icon" type="image/svg+xml" href="${base}/favicon.svg">
+  <link rel="stylesheet" href="${base}/style.css">
+  <script type="module" src="${base}/gallery.js"></script>
+</head>
+<body>
+  ${renderThemes(themes)}
+  <main class="frame">
+    <h1 class="visually-hidden">${title}</h1>
+    ${tiles ? `<div class="gallery">${tiles}</div>` : '<p class="empty">No photos yet.</p>'}
+  </main>
+  ${
+    tiles
+      ? `<dialog class="viewer" aria-label="Photo viewer">
+    <button class="close" type="button" aria-label="Close viewer" autofocus>×</button>
+    <button class="previous" type="button" aria-label="Previous photo">←</button>
+    <img alt="">
+    <button class="next" type="button" aria-label="Next photo">→</button>
+  </dialog>`
+      : ""
+  }
+</body>
+</html>
+`;
+}

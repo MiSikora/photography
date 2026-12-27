@@ -1,0 +1,22 @@
+{
+  "id": "29",
+  "revision": "cb631a732801e748b9ee66ab",
+  "topics": [
+    "Lines",
+    "Black"
+  ],
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1440,
+      "height": 960
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "01",
+  "revision": "2b997df0a713114becde1a22",
+  "topics": [
+    "Circles",
+    "Black"
+  ],
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1440,
+      "height": 960
+    }
+  ]
+}
