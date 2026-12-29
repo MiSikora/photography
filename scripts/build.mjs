@@ -79,11 +79,16 @@ export async function build({
   const output = preview ? previewDirectory : "dist";
   const staging = await mkdtemp(".site-");
   try {
-    await Promise.all(
-      ["style.css", "gallery.js", "layout.js", "favicon.svg"].map((file) =>
-        copyFile(join("public", file), join(staging, file)),
-      ),
-    );
+    const assets = [
+      "style.css",
+      "gallery.js",
+      "layout.js",
+      "navigation.js",
+      "favicon.svg",
+    ];
+    for (const file of assets) {
+      await copyFile(join("public", file), join(staging, file));
+    }
 
     for (const photo of photos) {
       for (const variant of photo.variants) {
