@@ -60,13 +60,13 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     const tile = photos.get(photo);
     if (!tile && photo !== null) url.searchParams.delete("photo");
 
-    const slug = url.searchParams.get("theme");
+    // Keep the filter in this tab's history, out of shared photo URLs.
+    const slug = tile ? history.state?.theme : url.searchParams.get("theme");
     let theme = links.find((a) => a.dataset.theme === slug);
-    // A shared photo may no longer be in its original theme.
     if (tile && theme && !tile.dataset.themes.split(" ").includes(slug)) {
       theme = undefined;
     }
-    if (!theme && slug !== null) url.searchParams.delete("theme");
+    if (tile || !theme) url.searchParams.delete("theme");
     if (url.href !== location.href)
       history.replaceState(history.state, "", url);
 
@@ -89,8 +89,11 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     const opening = tile && !url.searchParams.has("photo");
     if (tile) url.searchParams.set("photo", tile.dataset.photo);
     else url.searchParams.delete("photo");
-    if (opening) history.pushState({ fromGallery: true }, "", url);
-    else history.replaceState(history.state, "", url);
+    if (opening) {
+      const theme = activeTheme?.dataset.theme;
+      url.searchParams.delete("theme");
+      history.pushState({ fromGallery: true, theme }, "", url);
+    } else history.replaceState(history.state, "", url);
     showPhoto(tile);
   }
 
