@@ -85,45 +85,47 @@ function layoutGallery() {
 }
 
 function setupViewer() {
-  const tiles = gallery.children;
   const dialog = document.querySelector(".viewer");
   if (typeof dialog?.showModal !== "function") return;
   const close = dialog.querySelector(".close");
   const previous = dialog.querySelector(".previous");
   const next = dialog.querySelector(".next");
   const image = dialog.querySelector("img");
-  let index = 0;
+  let current;
   let pointerOpener;
 
-  function showPhoto(position) {
-    if (position < 0 || position >= tiles.length) return;
-    index = position;
-    image.alt = tiles[index].querySelector("img").alt;
-    image.src = tiles[index].href;
-    previous.setAttribute("aria-disabled", String(index === 0));
-    next.setAttribute("aria-disabled", String(index === tiles.length - 1));
+  function showPhoto(tile) {
+    if (!tile) return;
+    current = tile;
+    image.alt = tile.querySelector("img").alt;
+    image.src = tile.href;
+    previous.setAttribute("aria-disabled", !tile.previousElementSibling);
+    next.setAttribute("aria-disabled", !tile.nextElementSibling);
   }
+
+  const showPrevious = () => showPhoto(current.previousElementSibling);
+  const showNext = () => showPhoto(current.nextElementSibling);
 
   gallery.addEventListener("click", (event) => {
     const tile = event.target.closest(".tile");
     if (!tile || !isPlainClick(event) || event.defaultPrevented) return;
     event.preventDefault();
     pointerOpener = event.detail > 0 ? tile : null;
-    showPhoto([...tiles].indexOf(tile));
+    showPhoto(tile);
     dialog.showModal();
   });
 
   close.addEventListener("click", () => dialog.close());
-  previous.addEventListener("click", () => showPhoto(index - 1));
-  next.addEventListener("click", () => showPhoto(index + 1));
+  previous.addEventListener("click", showPrevious);
+  next.addEventListener("click", showNext);
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      showPhoto(index + (event.key === "ArrowLeft" ? -1 : 1));
-    }
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    if (event.key === "ArrowLeft") showPrevious();
+    else showNext();
   });
   dialog.addEventListener("close", () => {
     image.removeAttribute("src");
