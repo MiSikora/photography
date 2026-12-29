@@ -6,7 +6,7 @@
     "Solo",
     "Green",
     "Reflection",
-    "Color match"
+    "Match"
   ],
   "hierarchicalSubject": [
     "People",
@@ -15,7 +15,7 @@
     "Colors|Green",
     "Motifs",
     "Motifs|Reflection",
-    "Motifs|Color match"
+    "Motifs|Match"
   ],
   "revision": "124d315ea7c9053d118a4a5f",
   "variants": [
