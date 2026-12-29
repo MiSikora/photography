@@ -104,7 +104,8 @@ function setupThemes() {
     if (link === all) url.searchParams.delete("theme");
     else url.searchParams.set("theme", link.dataset.theme);
     if (url.href !== location.href) history.pushState(null, "", url);
-    update().focus({ preventScroll: true });
+    const active = update();
+    if (event.detail === 0) active.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   });
   bar.addEventListener("keydown", (event) => {

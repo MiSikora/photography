@@ -89,10 +89,16 @@ a {
 }
 .themes a:is(:hover, [aria-current]),
 .themes button:is(:hover, [aria-expanded="true"]),
-.themes button:has(span:not(:empty)) {
+.themes button:has(span:not(:empty)),
+.themes :focus-visible {
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
   text-decoration-color: var(--accent);
+}
+.themes :focus-visible {
+  outline: none;
+  color: var(--accent);
+  text-decoration-style: double;
 }
 .themes .all {
   position: relative;
@@ -274,7 +280,9 @@ a {
 }
 
 .viewer button:focus-visible {
-  outline-color: var(--ink);
+  outline: none;
+  color: var(--accent);
+  font-weight: bold;
 }
 .viewer button[aria-disabled="true"] {
   opacity: 0.35;
