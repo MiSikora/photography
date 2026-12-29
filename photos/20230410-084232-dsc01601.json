@@ -19,7 +19,7 @@
     "People",
     "People|Group"
   ],
-  "revision": "ced0acbc7d7ea712da1ff617",
+  "revision": "234959c5d03902bef05301ad",
   "variants": [
     {
       "width": 480,
@@ -30,8 +30,8 @@
       "height": 320
     },
     {
-      "width": 2400,
-      "height": 800
+      "width": 1800,
+      "height": 600
     }
   ]
 }
