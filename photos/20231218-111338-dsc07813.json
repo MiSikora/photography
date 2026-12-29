@@ -13,11 +13,11 @@
     "Colors|Blue",
     "Motifs",
     "Motifs|Silhouette",
-    "Motifs|Space",
     "People",
-    "People|Solo"
+    "People|Solo",
+    "Motifs|Space"
   ],
-  "revision": "52a2e9c9af41d594d2b5f437",
+  "revision": "0bada6d44345102529b4f2ca",
   "variants": [
     {
       "width": 480,
