@@ -52,7 +52,8 @@ function preparePhoto(image) {
   image.classList.add("loading");
   const reveal = () => {
     image.classList.remove("loading");
-    if (image.isConnected && motion.matches) fadeIn(image);
+    if (image.isConnected && motion.matches && !document.activeViewTransition)
+      fadeIn(image);
   };
   // Wait for lazy images to load naturally before asking for a decode.
   const decode = () => image.decode().then(reveal, reveal);
