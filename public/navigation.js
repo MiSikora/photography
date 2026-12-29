@@ -54,6 +54,12 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     return focus;
   }
 
+  function refreshFavicon() {
+    if (!favicon) return;
+    // WebKit can still report the previous URL during popstate.
+    setTimeout(() => document.head.append(favicon), 0);
+  }
+
   function update({ resetScroll = false } = {}) {
     const url = new URL(location.href);
     const photo = url.searchParams.get("photo");
@@ -74,10 +80,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
       activeTheme = theme;
       showTheme(theme?.dataset.theme, resetScroll);
     } else if (resetScroll) window.scrollTo(0, 0);
-    if (favicon) {
-      // WebKit can still report the previous URL during popstate.
-      setTimeout(() => document.head.append(favicon), 0);
-    }
+    refreshFavicon();
     const focus = bar && markCurrent(theme);
     showPhoto?.(tile);
     return focus;
@@ -94,6 +97,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
       url.searchParams.delete("theme");
       history.pushState({ fromGallery: true, theme }, "", url);
     } else history.replaceState(history.state, "", url);
+    refreshFavicon();
     showPhoto(tile);
   }
 
