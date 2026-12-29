@@ -87,15 +87,96 @@ function layoutGallery() {
   gallery.classList.add("mosaic");
 }
 
+function setupPhotoLoading(dialog) {
+  const preloaded = new Map();
+  let hoverTimer;
+
+  function loadPhoto(tile, priority) {
+    const cached = preloaded.get(tile);
+    if (cached && (!cached.complete || cached.naturalWidth)) {
+      cached.fetchPriority = priority;
+      return cached;
+    }
+
+    const photo = new Image();
+    photo.fetchPriority = priority;
+    photo.src = tile.href;
+    preloaded.set(tile, photo);
+    return photo;
+  }
+
+  function anticipateClick(tile) {
+    if (!tile.isConnected || dialog.open || preloaded.has(tile)) return;
+    preloaded.clear();
+    loadPhoto(tile, "low");
+  }
+
+  for (const tile of allTiles) {
+    tile.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse")
+        hoverTimer = setTimeout(() => anticipateClick(tile), 100);
+    });
+    tile.addEventListener("pointerleave", () => clearTimeout(hoverTimer));
+    tile.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") anticipateClick(tile);
+    });
+  }
+
+  return async function displayPhoto(tile) {
+    clearTimeout(hoverTimer);
+    if (!tile) {
+      preloaded.clear();
+      return;
+    }
+
+    const before = tile.previousElementSibling;
+    const after = tile.nextElementSibling;
+    for (const cached of preloaded.keys()) {
+      if (cached !== tile && cached !== before && cached !== after)
+        preloaded.delete(cached);
+    }
+
+    const thumbnail = tile.querySelector("img");
+    const photo = loadPhoto(tile, "high");
+    photo.alt = thumbnail.alt;
+
+    let visible = photo;
+    if (
+      (!photo.complete || !photo.naturalWidth) &&
+      thumbnail.naturalWidth &&
+      thumbnail.currentSrc !== tile.href
+    ) {
+      visible = new Image(
+        Number(thumbnail.getAttribute("width")),
+        Number(thumbnail.getAttribute("height")),
+      );
+      visible.alt = thumbnail.alt;
+      visible.src = thumbnail.currentSrc;
+    }
+    dialog.querySelector("img").replaceWith(visible);
+
+    try {
+      await photo.decode();
+    } catch {
+      // Leave the thumbnail visible if the full image cannot be decoded.
+      return;
+    }
+    if (!dialog.open || !visible.isConnected) return;
+    if (visible !== photo) visible.replaceWith(photo);
+    if (before) loadPhoto(before, "low");
+    if (after) loadPhoto(after, "low");
+  };
+}
+
 function setupViewer() {
   const dialog = document.querySelector(".viewer");
   if (typeof dialog?.showModal !== "function") return;
   const close = dialog.querySelector(".close");
   const previous = dialog.querySelector(".previous");
   const next = dialog.querySelector(".next");
-  const image = dialog.querySelector("img");
   const copy = dialog.querySelector(".copy");
   const status = dialog.querySelector(".copy-status");
+  const displayPhoto = setupPhotoLoading(dialog);
   let feedbackTimer;
   let current;
   let pointerOpener;
@@ -103,12 +184,11 @@ function setupViewer() {
   function showPhoto(tile) {
     status.textContent = "";
     current = tile;
+    displayPhoto(tile);
     if (!tile) {
       dialog.close();
       return;
     }
-    image.alt = tile.querySelector("img").alt;
-    image.src = tile.href;
     previous.setAttribute("aria-disabled", !tile.previousElementSibling);
     next.setAttribute("aria-disabled", !tile.nextElementSibling);
     if (!dialog.open) dialog.showModal();
@@ -162,7 +242,7 @@ function setupViewer() {
   });
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
-    image.removeAttribute("src");
+    dialog.querySelector("img").removeAttribute("src");
     // Escape can leave a focus ring when the dialog restores a clicked tile.
     pointerOpener?.blur();
   });
