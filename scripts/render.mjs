@@ -3,61 +3,70 @@ import { base } from "./config.mjs";
 const title = "Photography";
 export const faviconLink = `<link rel="icon" type="image/svg+xml" sizes="any" href="${base}/favicon.svg">`;
 
-const escapeHtml = (text) =>
-  String(text).replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[char],
-  );
+const entities = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
 
-function renderTile(photo, index, photos, slugs) {
-  const variants = photo.variants;
-  const largest = variants.at(-1);
-  const alt = photo.alt || `Photo ${index + 1} of ${photos.length}`;
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (char) => entities[char]);
+}
+
+function renderTile(photo, index, total, slugs) {
+  const { variants } = photo;
+  const { url, width, height } = variants.at(-1);
+  const src = escapeHtml(url);
+  const alt = photo.alt || `Photo ${index + 1} of ${total}`;
   const srcset = variants
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
   const tags = photo.themeSlugs.filter((slug) => slugs.has(slug));
-  return `<a class="tile" data-themes="${tags.join(" ")}" href="${escapeHtml(largest.url)}" style="--ratio:${largest.width} / ${largest.height}">
-      <img src="${escapeHtml(largest.url)}" srcset="${escapeHtml(srcset)}"
-        sizes="(max-width: 540px) 92vw, 35vw" width="${largest.width}" height="${largest.height}"
+  return `<a class="tile" data-themes="${tags.join(" ")}" href="${src}" style="--ratio:${width} / ${height}">
+      <img src="${src}" srcset="${escapeHtml(srcset)}"
+        sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
         alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
     </a>`;
 }
 
+function renderLinks(items) {
+  return items
+    .map(
+      ({ name, slug }) =>
+        `<a href="${base}/?theme=${slug}" data-theme="${slug}">${escapeHtml(name)}</a>`,
+    )
+    .join("\n");
+}
+
 function renderThemes(themes) {
   if (!themes.length) return "";
-  const groups = Map.groupBy(themes, (t) => t.group);
-  const flat = themes.length <= 6 || groups.size === 1;
-  const links = (items) =>
-    items
-      .map(
-        ({ name, slug }) =>
-          `<a href="${base}/?theme=${slug}" data-theme="${slug}">${escapeHtml(name)}</a>`,
-      )
-      .join("\n");
-  const buttons = [],
-    panels = [];
-  if (!flat) {
+  const groups = Map.groupBy(themes, (theme) => theme.group);
+  const panels = [];
+  let rail;
+  if (themes.length <= 6 || groups.size === 1) {
+    const sorted = themes.toSorted((a, b) =>
+      a.name.localeCompare(b.name, "en"),
+    );
+    rail = renderLinks(sorted);
+  } else {
+    const buttons = [];
     for (const [name, items] of groups) {
       const id = "themes-" + buttons.length;
       buttons.push(
         `<button aria-expanded="false" aria-controls="${id}">${escapeHtml(name)}<span></span></button>`,
       );
       panels.push(
-        `<div class="theme-panel" id="${id}" hidden>${links(items)}</div>`,
+        `<div class="theme-panel" id="${id}" hidden>${renderLinks(items)}</div>`,
       );
     }
+    rail = buttons.join("\n");
   }
+
   return `<nav class="themes" aria-label="Themes">
  <a class="all" href="${base}/" aria-current="page">All photos</a>
- <div class="theme-rail">${flat ? links(themes.toSorted((a, b) => a.name.localeCompare(b.name, "en"))) : buttons.join("\n")}</div>
+ <div class="theme-rail">${rail}</div>
  ${panels.join("\n")}
  </nav>`;
 }
@@ -65,7 +74,7 @@ function renderThemes(themes) {
 export function renderPage({ photos, themes }) {
   const slugs = new Set(themes.map((t) => t.slug));
   const tiles = photos
-    .map((photo, i) => renderTile(photo, i, photos, slugs))
+    .map((photo, i) => renderTile(photo, i, photos.length, slugs))
     .join("\n");
 
   return `<!doctype html>
