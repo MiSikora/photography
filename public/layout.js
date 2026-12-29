@@ -18,7 +18,8 @@ function planRows(ratios, width, gap, viewportHeight) {
       const wide = row.some((ratio) => ratio >= 2);
       const tall = row.some((ratio) => ratio <= 0.5);
       if (wide && phone && count > 1) continue;
-      if (wide && row.some((ratio) => ratio > 1 && ratio < 2)) continue;
+      if (tablet && wide && row.some((ratio) => ratio > 1 && ratio < 2))
+        continue;
       if (row.filter((ratio) => ratio >= 2 || ratio <= 0.5).length > 1)
         continue;
 
@@ -36,11 +37,11 @@ function planRows(ratios, width, gap, viewportHeight) {
       const gaps = gap * (columns.length - 1);
       const stackGap = pair === -1 ? 0 : gap * columns[pair];
       const ideal = (width - gaps + stackGap) / sum;
-      const maxHeight = tall
-        ? 0.82 * viewportHeight
-        : wide
-          ? 0.86 * viewportHeight
-          : Math.min(0.8 * viewportHeight, aim * 1.6);
+      const maxHeight = Math.min(
+        540,
+        viewportHeight * 0.8,
+        tall ? Infinity : aim * 1.6,
+      );
       const height = Math.min(ideal, maxHeight);
       const used = sum * height + gaps - stackGap;
       const target = wide
@@ -53,6 +54,9 @@ function planRows(ratios, width, gap, viewportHeight) {
       // unless they would make a tall photo too narrow.
       let cost =
         Math.log(height / target) ** 2 + 1.4 * (1 - used / width) ** 2 + 0.04;
+      // Prefer filling the earlier rows and leave spare room at the end.
+      if (!phone && start + count < ratios.length && width - used > 1)
+        cost += 1;
       if ((wide || tall) && count === 1 && !phone) cost += 0.55;
       if (tall && count === 1 && phone) cost += 1.3;
       if (
@@ -62,7 +66,7 @@ function planRows(ratios, width, gap, viewportHeight) {
       )
         cost += 0.55;
       cost += best[start + count].cost;
-      if (cost < winner.cost) winner = { cost, height, pair, columns, used };
+      if (cost < winner.cost) winner = { cost, height, pair, columns };
     }
     best[start] = winner;
   }
@@ -75,7 +79,7 @@ export function layoutPhotos(ratios, width, gap, viewportHeight) {
   let rowTop = 0;
   while (tiles.length < ratios.length) {
     const row = rows[tiles.length];
-    let left = (width - row.used) / 2;
+    let left = 0;
     for (const [column, ratio] of row.columns.entries()) {
       const stacked = column === row.pair;
       const tileWidth = ratio * (stacked ? row.height - gap : row.height);
