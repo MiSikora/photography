@@ -5,13 +5,15 @@
   "topics": [
     "Blue",
     "Silhouette",
-    "Solo"
+    "Solo",
+    "Space"
   ],
   "hierarchicalSubject": [
     "Colors",
     "Colors|Blue",
     "Motifs",
     "Motifs|Silhouette",
+    "Motifs|Space",
     "People",
     "People|Solo"
   ],
