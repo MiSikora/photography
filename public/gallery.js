@@ -19,7 +19,7 @@ if (gallery) {
   }).observe(gallery);
 }
 
-function showTheme(slug, animate) {
+function showTheme(slug, resetScroll) {
   if (!gallery) return;
 
   function render() {
@@ -32,9 +32,11 @@ function showTheme(slug, animate) {
       gallery.replaceChildren(...allTiles);
     }
     layoutGallery();
+    if (resetScroll) window.scrollTo(0, 0);
   }
 
-  if (!animate || !layoutWidth || !motion.matches) render();
+  // History navigation needs the new layout before the browser restores scroll.
+  if (!resetScroll || !motion.matches) render();
   else if (document.startViewTransition) document.startViewTransition(render);
   else {
     render();

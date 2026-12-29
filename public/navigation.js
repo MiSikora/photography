@@ -54,7 +54,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     return focus;
   }
 
-  function update() {
+  function update({ resetScroll = false } = {}) {
     const url = new URL(location.href);
     const photo = url.searchParams.get("photo");
     const tile = photos.get(photo);
@@ -72,8 +72,8 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
 
     if (theme !== activeTheme) {
       activeTheme = theme;
-      showTheme(theme?.dataset.theme, !tile);
-    }
+      showTheme(theme?.dataset.theme, resetScroll);
+    } else if (resetScroll) window.scrollTo(0, 0);
     if (favicon) {
       // WebKit can still report the previous URL during popstate.
       setTimeout(() => document.head.append(favicon), 0);
@@ -103,7 +103,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   }
 
   update();
-  window.addEventListener("popstate", update);
+  window.addEventListener("popstate", () => update());
   if (!bar) return selectPhoto;
 
   rail.addEventListener("scroll", fadeEdges);
@@ -122,9 +122,8 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     if (link === all) url.searchParams.delete("theme");
     else url.searchParams.set("theme", link.dataset.theme);
     if (url.href !== location.href) history.pushState(null, "", url);
-    const active = update();
+    const active = update({ resetScroll: true });
     if (event.detail === 0) active.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
   });
 
   bar.addEventListener("keydown", (event) => {
