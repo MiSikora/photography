@@ -1,6 +1,8 @@
 import { base } from "./config.mjs";
 
 const title = "Photography";
+export const faviconLink = `<link rel="icon" type="image/svg+xml" sizes="any" href="${base}/favicon.svg">`;
+
 const escapeHtml = (text) =>
   String(text).replace(
     /[&<>"']/g,
@@ -72,7 +74,7 @@ export function renderPage({ photos, themes }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title}</title>
-  <link rel="icon" type="image/svg+xml" href="${base}/favicon.svg">
+  ${faviconLink}
   <link rel="stylesheet" href="${base}/style.css">
   <script type="module" src="${base}/gallery.js"></script>
 </head>

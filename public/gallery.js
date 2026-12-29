@@ -25,6 +25,8 @@ function setupThemes() {
   const buttons = bar ? [...bar.querySelectorAll("button")] : [];
   const all = bar?.querySelector(".all");
   const title = document.title;
+  const favicon = document.head.querySelector('link[rel="icon"]');
+  let pageUrl = location.href;
 
   function expand(active) {
     for (const button of buttons) {
@@ -40,6 +42,12 @@ function setupThemes() {
     if (!link && url.searchParams.has("theme")) {
       url.searchParams.delete("theme");
       history.replaceState(null, "", url);
+    }
+    if (favicon && pageUrl !== url.href) {
+      // WebKit can still report the previous URL during popstate. Let it
+      // catch up before DuckDuckGo observes the icon for this history entry.
+      setTimeout(() => document.head.append(favicon), 0);
+      pageUrl = url.href;
     }
     if (gallery) {
       const selected = link

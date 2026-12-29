@@ -11,7 +11,7 @@ import { base, mediaOrigin } from "./config.mjs";
 import { cache, mediaKey, readCatalog } from "./catalog.mjs";
 import { orderPhotos } from "./order.mjs";
 import { readThemeMap, selectGallery } from "./themes.mjs";
-import { renderPage } from "./render.mjs";
+import { faviconLink, renderPage } from "./render.mjs";
 
 export const previewDirectory = ".preview";
 
@@ -54,12 +54,14 @@ async function writePages(staging, photos, themes) {
     await writeFile(
       join(directory, "index.html"),
       `<!doctype html><meta charset="utf-8"><title>Photography</title>
+${faviconLink}
 <meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">Photography</a>`,
     );
   }
   await writeFile(
     join(staging, "404.html"),
     `<!doctype html><meta charset="utf-8"><title>Not found</title>
+${faviconLink}
 <script>
 const path=location.pathname;
 if(path.startsWith("${base}/themes/") && /^[a-z0-9-]+[/]?$/.test(path.slice("${base}/themes/".length)))location.replace("${base}/");
