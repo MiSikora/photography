@@ -76,6 +76,14 @@ export function renderPage({ photos, themes }) {
   <title>${title}</title>
   ${faviconLink}
   <link rel="stylesheet" href="${base}/style.css">
+  <link rel="modulepreload" href="${base}/layout.js">
+  <script>
+    // Keep the fallback grid out of the first frame while the modules load.
+    document.documentElement.classList.add("preparing");
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.classList.remove("preparing");
+    });
+  </script>
   <script type="module" src="${base}/gallery.js"></script>
 </head>
 <body>

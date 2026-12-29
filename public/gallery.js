@@ -2,9 +2,11 @@ import { layoutPhotos } from "./layout.js";
 
 const gallery = document.querySelector(".gallery");
 const tiles = gallery ? [...gallery.children] : [];
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 let layoutWidth = 0;
 setupThemes();
 if (gallery) {
+  for (const tile of tiles) preparePhoto(tile.querySelector("img"));
   const resize = () => layoutGallery(gallery);
   window.addEventListener("resize", resize);
   new ResizeObserver(() => {
@@ -12,6 +14,25 @@ if (gallery) {
     if (gallery.clientWidth !== layoutWidth) requestAnimationFrame(resize);
   }).observe(gallery);
   setupViewer(gallery);
+}
+
+function fadeIn(element) {
+  element.animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-out" });
+}
+
+function preparePhoto(image) {
+  image.classList.add("loading");
+  const reveal = () => {
+    image.classList.remove("loading");
+    if (image.isConnected && motion.matches) fadeIn(image);
+  };
+  // Wait for lazy images to load naturally before asking for a decode.
+  const decode = () => image.decode().then(reveal, reveal);
+  if (image.complete) decode();
+  else {
+    image.addEventListener("load", decode, { once: true });
+    image.addEventListener("error", reveal, { once: true });
+  }
 }
 
 function setupThemes() {
@@ -43,21 +64,31 @@ function setupThemes() {
       url.searchParams.delete("theme");
       history.replaceState(null, "", url);
     }
-    if (favicon && pageUrl !== url.href) {
+    const changed = pageUrl !== url.href;
+    pageUrl = url.href;
+    if (favicon && changed) {
       // WebKit can still report the previous URL during popstate. Let it
       // catch up before DuckDuckGo observes the icon for this history entry.
       setTimeout(() => document.head.append(favicon), 0);
-      pageUrl = url.href;
     }
-    if (gallery) {
+    if (gallery && (!layoutWidth || changed)) {
       const selected = link
         ? tiles.filter((tile) =>
             tile.dataset.themes.split(" ").includes(link.dataset.theme),
           )
         : tiles;
-      if (link || gallery.childElementCount !== tiles.length)
-        gallery.replaceChildren(...selected);
-      layoutGallery(gallery);
+      const render = () => {
+        if (link || gallery.childElementCount !== tiles.length)
+          gallery.replaceChildren(...selected);
+        layoutGallery(gallery);
+      };
+      if (!layoutWidth || !motion.matches) render();
+      else if (document.startViewTransition)
+        document.startViewTransition(render);
+      else {
+        render();
+        fadeIn(gallery);
+      }
     }
     if (!bar) return;
     expand(null);
