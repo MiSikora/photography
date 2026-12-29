@@ -24,7 +24,7 @@ function renderTile(photo, index, total, slugs) {
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
   const tags = photo.themeSlugs.filter((slug) => slugs.has(slug));
-  return `<a class="tile" data-themes="${tags.join(" ")}" href="${src}" style="--ratio:${width} / ${height}">
+  return `<a class="tile" data-photo="${escapeHtml(photo.id)}" data-themes="${tags.join(" ")}" href="${src}" style="--ratio:${width} / ${height}">
       <img src="${src}" srcset="${escapeHtml(srcset)}"
         sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
         alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
@@ -104,6 +104,12 @@ export function renderPage({ photos, themes }) {
   ${
     tiles
       ? `<dialog class="viewer" aria-label="Photo viewer">
+    <button class="copy" type="button" aria-label="Copy photo link" title="Copy photo link">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M10 7l3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8"/>
+      </svg>
+    </button>
+    <span class="copy-status" role="status"></span>
     <button class="close" type="button" aria-label="Close viewer" autofocus>×</button>
     <button class="previous" type="button" aria-label="Previous photo">←</button>
     <img alt="">

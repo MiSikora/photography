@@ -8,7 +8,7 @@ export function isPlainClick(event) {
   );
 }
 
-export function setupThemes(showTheme) {
+export function setupNavigation(tiles, showTheme, showPhoto) {
   const bar = document.querySelector(".themes");
   const rail = bar?.querySelector(".theme-rail");
   const all = bar?.querySelector(".all");
@@ -22,7 +22,8 @@ export function setupThemes(showTheme) {
   );
   const title = document.title;
   const favicon = document.head.querySelector('link[rel="icon"]');
-  let pageUrl = location.href;
+  const photos = new Map(tiles.map((tile) => [tile.dataset.photo, tile]));
+  let activeTheme = null;
 
   function expand(active) {
     for (const { button, panel } of groups) {
@@ -55,20 +56,42 @@ export function setupThemes(showTheme) {
 
   function update() {
     const url = new URL(location.href);
+    const photo = url.searchParams.get("photo");
+    const tile = photos.get(photo);
+    if (!tile && photo !== null) url.searchParams.delete("photo");
+
     const slug = url.searchParams.get("theme");
-    const link = links.find((a) => a.dataset.theme === slug);
-    if (!link && slug !== null) {
-      url.searchParams.delete("theme");
-      history.replaceState(null, "", url);
+    let theme = links.find((a) => a.dataset.theme === slug);
+    // A shared photo may no longer be in its original theme.
+    if (tile && theme && !tile.dataset.themes.split(" ").includes(slug)) {
+      theme = undefined;
     }
-    const changed = pageUrl !== url.href;
-    pageUrl = url.href;
-    if (favicon && changed) {
+    if (!theme && slug !== null) url.searchParams.delete("theme");
+    if (url.href !== location.href)
+      history.replaceState(history.state, "", url);
+
+    if (theme !== activeTheme) {
+      activeTheme = theme;
+      showTheme(theme?.dataset.theme, !tile);
+    }
+    if (favicon) {
       // WebKit can still report the previous URL during popstate.
       setTimeout(() => document.head.append(favicon), 0);
     }
-    showTheme(link?.dataset.theme, changed);
-    if (bar) return markCurrent(link);
+    const focus = bar && markCurrent(theme);
+    showPhoto?.(tile);
+    return focus;
+  }
+
+  function selectPhoto(tile) {
+    const url = new URL(location.href);
+    if (!tile && history.state?.fromGallery) return history.back();
+    const opening = tile && !url.searchParams.has("photo");
+    if (tile) url.searchParams.set("photo", tile.dataset.photo);
+    else url.searchParams.delete("photo");
+    if (opening) history.pushState({ fromGallery: true }, "", url);
+    else history.replaceState(history.state, "", url);
+    showPhoto(tile);
   }
 
   function fadeEdges() {
@@ -80,7 +103,8 @@ export function setupThemes(showTheme) {
   }
 
   update();
-  if (!bar) return;
+  window.addEventListener("popstate", update);
+  if (!bar) return selectPhoto;
 
   rail.addEventListener("scroll", fadeEdges);
   new ResizeObserver(fadeEdges).observe(rail);
@@ -122,8 +146,5 @@ export function setupThemes(showTheme) {
   document.addEventListener("click", closeOutside);
   document.addEventListener("focusin", closeOutside);
 
-  window.addEventListener("popstate", () => {
-    document.querySelector(".viewer[open]")?.close();
-    update();
-  });
+  return selectPhoto;
 }

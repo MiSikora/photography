@@ -1,12 +1,13 @@
 import { layoutPhotos } from "./layout.js";
-import { setupThemes, isPlainClick } from "./navigation.js";
+import { setupNavigation, isPlainClick } from "./navigation.js";
 
 const gallery = document.querySelector(".gallery");
 const allTiles = gallery ? [...gallery.children] : [];
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 let layoutWidth = 0;
 
-setupThemes(showTheme);
+const showPhoto = setupViewer();
+const selectPhoto = setupNavigation(allTiles, showTheme, showPhoto);
 
 if (gallery) {
   for (const tile of allTiles) preparePhoto(tile.querySelector("img"));
@@ -16,11 +17,10 @@ if (gallery) {
     if (gallery.clientWidth !== layoutWidth)
       requestAnimationFrame(layoutGallery);
   }).observe(gallery);
-  setupViewer();
 }
 
-function showTheme(slug, changed) {
-  if (!gallery || (layoutWidth && !changed)) return;
+function showTheme(slug, animate) {
+  if (!gallery) return;
 
   function render() {
     if (slug) {
@@ -34,7 +34,7 @@ function showTheme(slug, changed) {
     layoutGallery();
   }
 
-  if (!layoutWidth || !motion.matches) render();
+  if (!animate || !layoutWidth || !motion.matches) render();
   else if (document.startViewTransition) document.startViewTransition(render);
   else {
     render();
@@ -91,35 +91,65 @@ function setupViewer() {
   const previous = dialog.querySelector(".previous");
   const next = dialog.querySelector(".next");
   const image = dialog.querySelector("img");
+  const copy = dialog.querySelector(".copy");
+  const status = dialog.querySelector(".copy-status");
+  let feedbackTimer;
   let current;
   let pointerOpener;
 
   function showPhoto(tile) {
-    if (!tile) return;
+    status.textContent = "";
     current = tile;
+    if (!tile) {
+      dialog.close();
+      return;
+    }
     image.alt = tile.querySelector("img").alt;
     image.src = tile.href;
     previous.setAttribute("aria-disabled", !tile.previousElementSibling);
     next.setAttribute("aria-disabled", !tile.nextElementSibling);
+    if (!dialog.open) dialog.showModal();
   }
 
-  const showPrevious = () => showPhoto(current.previousElementSibling);
-  const showNext = () => showPhoto(current.nextElementSibling);
+  function showPrevious() {
+    if (current.previousElementSibling)
+      selectPhoto(current.previousElementSibling);
+  }
+
+  function showNext() {
+    if (current.nextElementSibling) selectPhoto(current.nextElementSibling);
+  }
+
+  copy.addEventListener("click", async () => {
+    const link = location.href;
+    try {
+      await navigator.clipboard.writeText(link);
+      if (location.href !== link) return;
+      status.textContent = "Link copied";
+      clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => (status.textContent = ""), 2000);
+    } catch {
+      if (location.href === link) window.prompt("Copy photo link", link);
+    }
+  });
 
   gallery.addEventListener("click", (event) => {
     const tile = event.target.closest(".tile");
     if (!tile || !isPlainClick(event) || event.defaultPrevented) return;
     event.preventDefault();
     pointerOpener = event.detail > 0 ? tile : null;
-    showPhoto(tile);
-    dialog.showModal();
+    selectPhoto(tile);
   });
 
-  close.addEventListener("click", () => dialog.close());
+  close.addEventListener("click", () => selectPhoto(null));
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    selectPhoto(null);
+  });
   previous.addEventListener("click", showPrevious);
   next.addEventListener("click", showNext);
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) selectPhoto(null);
   });
   dialog.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -128,8 +158,10 @@ function setupViewer() {
     else showNext();
   });
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
     image.removeAttribute("src");
     // Escape can leave a focus ring when the dialog restores a clicked tile.
     pointerOpener?.blur();
   });
+  return showPhoto;
 }
