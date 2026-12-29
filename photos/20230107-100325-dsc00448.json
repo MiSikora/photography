@@ -1,0 +1,32 @@
+{
+  "id": "20230107-100325-dsc00448",
+  "addedAt": "2026-12-29T21:26:10.741Z",
+  "featured": false,
+  "topics": [
+    "Red",
+    "Repetition",
+    "Shadow"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Red",
+    "Motifs",
+    "Motifs|Repetition",
+    "Motifs|Shadow"
+  ],
+  "revision": "746eb6717de77bad77b113b5",
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1800,
+      "height": 1201
+    }
+  ]
+}

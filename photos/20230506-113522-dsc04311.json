@@ -1,0 +1,35 @@
+{
+  "id": "20230506-113522-dsc04311",
+  "addedAt": "2026-12-29T21:26:28.578Z",
+  "featured": false,
+  "topics": [
+    "Yellow",
+    "Red",
+    "Match",
+    "Glimpse"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Yellow",
+    "Colors|Red",
+    "Motifs",
+    "Motifs|Match",
+    "People",
+    "People|Glimpse"
+  ],
+  "revision": "9e64086149562911eeb257db",
+  "variants": [
+    {
+      "width": 384,
+      "height": 480
+    },
+    {
+      "width": 768,
+      "height": 960
+    },
+    {
+      "width": 1440,
+      "height": 1800
+    }
+  ]
+}

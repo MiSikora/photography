@@ -1,0 +1,35 @@
+{
+  "id": "20230629-150639-dsc06807",
+  "addedAt": "2026-12-29T21:26:34.738Z",
+  "featured": false,
+  "topics": [
+    "Trace",
+    "Shadow",
+    "Orange",
+    "Blue"
+  ],
+  "hierarchicalSubject": [
+    "People",
+    "People|Trace",
+    "Motifs",
+    "Motifs|Shadow",
+    "Colors",
+    "Colors|Orange",
+    "Colors|Blue"
+  ],
+  "revision": "8c2f29e07bf7f8e34c9665a3",
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 1201,
+      "height": 1800
+    }
+  ]
+}

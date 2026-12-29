@@ -1,0 +1,33 @@
+{
+  "id": "20231218-111338-dsc07813",
+  "addedAt": "2026-12-29T21:26:41.459Z",
+  "featured": false,
+  "topics": [
+    "Blue",
+    "Silhouette",
+    "Solo"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Blue",
+    "Motifs",
+    "Motifs|Silhouette",
+    "People",
+    "People|Solo"
+  ],
+  "revision": "52a2e9c9af41d594d2b5f437",
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1800,
+      "height": 1200
+    }
+  ]
+}

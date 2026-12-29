@@ -1,0 +1,32 @@
+{
+  "id": "20230312-134817-dsc00383",
+  "addedAt": "2026-12-29T21:26:18.723Z",
+  "featured": false,
+  "topics": [
+    "Green",
+    "Frame",
+    "Shadow"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Green",
+    "Motifs",
+    "Motifs|Frame",
+    "Motifs|Shadow"
+  ],
+  "revision": "a4e947f5f44a6ef491b31d72",
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 1201,
+      "height": 1800
+    }
+  ]
+}
