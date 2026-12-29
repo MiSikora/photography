@@ -281,6 +281,8 @@ a {
 
 .viewer button:focus-visible {
   outline: none;
+}
+.viewer button:not(.close):focus-visible {
   color: var(--accent);
   font-weight: bold;
 }
@@ -291,6 +293,7 @@ a {
 .viewer .close {
   grid-area: close;
   font-size: 2rem;
+  -webkit-tap-highlight-color: transparent;
 }
 .viewer .previous {
   grid-area: previous;
