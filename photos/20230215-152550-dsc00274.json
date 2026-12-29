@@ -1,0 +1,33 @@
+{
+  "id": "20230215-152550-dsc00274",
+  "addedAt": "2026-12-29T15:09:07.331Z",
+  "featured": false,
+  "topics": [
+    "Blue",
+    "Silhouette",
+    "Pair"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Blue",
+    "Motifs",
+    "Motifs|Silhouette",
+    "People",
+    "People|Pair"
+  ],
+  "revision": "48482cb4bc93fc007bf932d0",
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1800,
+      "height": 1201
+    }
+  ]
+}

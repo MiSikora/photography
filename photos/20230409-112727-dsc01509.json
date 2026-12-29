@@ -1,0 +1,32 @@
+{
+  "id": "20230409-112727-dsc01509",
+  "addedAt": "2026-12-29T15:09:12.357Z",
+  "featured": false,
+  "topics": [
+    "Nightlife",
+    "Blur",
+    "Solo"
+  ],
+  "hierarchicalSubject": [
+    "Motifs",
+    "Motifs|Nightlife",
+    "Motifs|Blur",
+    "People",
+    "People|Solo"
+  ],
+  "revision": "62eb2daa906a6bda33e29432",
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1800,
+      "height": 1201
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "20230406-112410-dsc01095",
+  "addedAt": "2026-12-29T15:09:09.033Z",
+  "featured": false,
+  "topics": [
+    "B&W",
+    "Silhouette",
+    "Nightlife",
+    "Solo"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|B&W",
+    "Motifs",
+    "Motifs|Silhouette",
+    "People",
+    "Motifs|Nightlife",
+    "People|Solo"
+  ],
+  "revision": "63526a773ad7f3a8149dc1c5",
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 1200,
+      "height": 1800
+    }
+  ]
+}

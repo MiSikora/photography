@@ -1,0 +1,37 @@
+{
+  "id": "20230410-084232-dsc01601",
+  "addedAt": "2026-12-29T15:09:14.941Z",
+  "featured": false,
+  "topics": [
+    "B&W",
+    "Frame",
+    "Repetition",
+    "Space",
+    "Group"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|B&W",
+    "Motifs",
+    "Motifs|Frame",
+    "Motifs|Repetition",
+    "Motifs|Space",
+    "People",
+    "People|Group"
+  ],
+  "revision": "ced0acbc7d7ea712da1ff617",
+  "variants": [
+    {
+      "width": 480,
+      "height": 160
+    },
+    {
+      "width": 960,
+      "height": 320
+    },
+    {
+      "width": 2400,
+      "height": 800
+    }
+  ]
+}

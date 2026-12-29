@@ -1,0 +1,37 @@
+{
+  "id": "20230426-110523-dsc03125",
+  "addedAt": "2026-12-29T15:09:19.443Z",
+  "featured": false,
+  "topics": [
+    "Green",
+    "Space",
+    "Silhouette",
+    "Geometry",
+    "Solo"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Green",
+    "Motifs",
+    "Motifs|Space",
+    "Motifs|Silhouette",
+    "Motifs|Geometry",
+    "People",
+    "People|Solo"
+  ],
+  "revision": "1b7eaffdc68df4e15c9a47a4",
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 1201,
+      "height": 1800
+    }
+  ]
+}

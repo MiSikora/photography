@@ -1,0 +1,35 @@
+{
+  "id": "20230718-224923-r0006983",
+  "addedAt": "2026-12-29T15:09:29.674Z",
+  "featured": false,
+  "topics": [
+    "Solo",
+    "Green",
+    "Reflection",
+    "Color match"
+  ],
+  "hierarchicalSubject": [
+    "People",
+    "People|Solo",
+    "Colors",
+    "Colors|Green",
+    "Motifs",
+    "Motifs|Reflection",
+    "Motifs|Color match"
+  ],
+  "revision": "124d315ea7c9053d118a4a5f",
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1800,
+      "height": 1200
+    }
+  ]
+}

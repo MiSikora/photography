@@ -1,0 +1,35 @@
+{
+  "id": "20230703-191119-r0006839",
+  "addedAt": "2026-12-29T15:09:26.517Z",
+  "featured": false,
+  "topics": [
+    "Orange",
+    "Shadow",
+    "Group",
+    "Dream"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Orange",
+    "Motifs",
+    "Motifs|Shadow",
+    "People",
+    "People|Group",
+    "Motifs|Dream"
+  ],
+  "revision": "2a71d6ab9482d889047577f0",
+  "variants": [
+    {
+      "width": 480,
+      "height": 320
+    },
+    {
+      "width": 960,
+      "height": 640
+    },
+    {
+      "width": 1800,
+      "height": 1200
+    }
+  ]
+}

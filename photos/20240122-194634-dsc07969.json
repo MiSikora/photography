@@ -1,0 +1,43 @@
+{
+  "id": "20240122-194634-dsc07969",
+  "addedAt": "2026-12-29T15:10:05.507Z",
+  "featured": false,
+  "topics": [
+    "Blue",
+    "Blur",
+    "Silhouette",
+    "Nightlife",
+    "Solo",
+    "Gesture",
+    "Dream",
+    "Orange"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Blue",
+    "Motifs",
+    "Motifs|Blur",
+    "Motifs|Silhouette",
+    "Motifs|Nightlife",
+    "People",
+    "People|Solo",
+    "People|Gesture",
+    "Motifs|Dream",
+    "Colors|Orange"
+  ],
+  "revision": "3388f2121b2b49b3fff57a5d",
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 1200,
+      "height": 1800
+    }
+  ]
+}

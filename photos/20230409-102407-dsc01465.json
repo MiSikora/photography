@@ -1,0 +1,29 @@
+{
+  "id": "20230409-102407-dsc01465",
+  "addedAt": "2026-12-29T15:09:10.088Z",
+  "featured": false,
+  "topics": [
+    "Orange",
+    "Motifs"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|Orange",
+    "Motifs"
+  ],
+  "revision": "0b95db1bad833b4a4c315911",
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 1201,
+      "height": 1800
+    }
+  ]
+}

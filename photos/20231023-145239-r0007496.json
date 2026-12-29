@@ -1,0 +1,34 @@
+{
+  "id": "20231023-145239-r0007496",
+  "addedAt": "2026-12-29T15:09:48.757Z",
+  "featured": false,
+  "topics": [
+    "B&W",
+    "Space",
+    "Geometry",
+    "Silhouette"
+  ],
+  "hierarchicalSubject": [
+    "Colors",
+    "Colors|B&W",
+    "Motifs",
+    "Motifs|Space",
+    "Motifs|Geometry",
+    "Motifs|Silhouette"
+  ],
+  "revision": "00c685f16a55b22b6cd4b306",
+  "variants": [
+    {
+      "width": 320,
+      "height": 480
+    },
+    {
+      "width": 640,
+      "height": 960
+    },
+    {
+      "width": 1200,
+      "height": 1800
+    }
+  ]
+}
