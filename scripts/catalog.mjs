@@ -9,6 +9,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 
+export const maxLongEdge = 1800;
 export const cache = ".photo-cache";
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -67,22 +68,21 @@ async function readPhoto(directory, file) {
   return photo;
 }
 
-export function maxLongEdge({ width, height }) {
-  return Math.max(width, height) >= 2 * Math.min(width, height) ? 2400 : 1800;
-}
-
 function validateDimensions(variants, path) {
   if (!Array.isArray(variants) || variants.length < 1 || variants.length > 3)
     throw new Error(`Expected one to three image sizes in ${path}`);
   let previousWidth = 0;
   for (const variant of variants) {
     const { width, height } = variant;
+    // Older imports used a larger size for panoramas and tall photos.
+    const longEdge = Math.max(width, height);
+    const limit = longEdge >= 2 * Math.min(width, height) ? 2400 : maxLongEdge;
     if (
       !Number.isSafeInteger(width) ||
       !Number.isSafeInteger(height) ||
       width <= previousWidth ||
       height < 1 ||
-      Math.max(width, height) > maxLongEdge(variant)
+      longEdge > limit
     ) {
       throw new Error(`Invalid image dimensions in ${path}`);
     }

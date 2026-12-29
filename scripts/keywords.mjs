@@ -42,12 +42,10 @@ export function extractKeywords(tags) {
   return { topics: [...topics.values()], hierarchicalSubject };
 }
 
-export async function readJpegMetadata(file) {
+export async function readJpegKeywords(file) {
   const { stdout } = await run("exiftool", [
     "-json",
     "-FileType",
-    "-File:ImageWidth",
-    "-File:ImageHeight",
     "-Warning",
     "-XMP-dc:Subject",
     "-XMP-lr:HierarchicalSubject",
@@ -57,9 +55,5 @@ export async function readJpegMetadata(file) {
   const [tags] = JSON.parse(stdout);
   if (tags.Error || tags.Warning) throw new Error(tags.Error || tags.Warning);
   if (tags.FileType !== "JPEG") throw new Error("Expected JPEG image data");
-  return {
-    width: tags.ImageWidth,
-    height: tags.ImageHeight,
-    keywords: extractKeywords(tags),
-  };
+  return extractKeywords(tags);
 }

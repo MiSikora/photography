@@ -26,7 +26,7 @@ import {
   isRemoteSource,
   syncPhotos,
 } from "./storage.mjs";
-import { readJpegMetadata } from "./keywords.mjs";
+import { readJpegKeywords } from "./keywords.mjs";
 import { matchThemes, readThemeMap } from "./themes.mjs";
 import { chooseFeatured, chooseFeaturedPhotos } from "./questions.mjs";
 
@@ -57,9 +57,9 @@ async function resizeJpeg(input, output, size) {
   return { width, height, output };
 }
 
-async function createVariants(input, staging, largestSize) {
+async function createVariants(input, staging) {
   const byWidth = new Map();
-  for (const size of [480, 960, largestSize]) {
+  for (const size of [480, 960, maxLongEdge]) {
     const variant = await resizeJpeg(input, join(staging, `${size}.jpg`), size);
     if (byWidth.get(variant.width)?.height === variant.height) break;
     byWidth.set(variant.width, variant);
@@ -127,13 +127,12 @@ async function importPhoto(
     if (isRemoteSource(source)) await download(source, input);
     else await copyFile(source, input);
 
-    const metadata = await readJpegMetadata(input);
     const details = {
       id,
       addedAt: existing ? existing.addedAt : new Date().toISOString(),
       featured: featured?.has(id) ?? existing?.featured,
       alt: alt?.trim() ?? existing?.alt,
-      ...metadata.keywords,
+      ...(await readJpegKeywords(input)),
     };
     if (themeMap) {
       const themes = matchThemes(details.topics, themeMap);
@@ -141,11 +140,7 @@ async function importPhoto(
     }
     console.log("JPEG keywords:", details.topics.join(", ") || "none");
     if (interactive) details.featured = await chooseFeatured(existing);
-    const variants = await createVariants(
-      input,
-      staging,
-      maxLongEdge(metadata),
-    );
+    const variants = await createVariants(input, staging);
     const cached = await cacheVariants(details.id, variants);
     const photo = { ...details, ...cached };
     await archiveOriginal(photo.id, input);
