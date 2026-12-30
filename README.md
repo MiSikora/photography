@@ -42,6 +42,17 @@ New public JPEGs have a maximum long edge of 1800 px. Older panoramas and tall p
 
 Edit [gallery.config.json](gallery.config.json) to choose gallery themes. A theme appears once three photos share it.
 
+## Edit on Mac
+
+Use macOS 15 or later and the Swift 6 command line tools. From the checkout you want to edit, run `make -C app install`. Open Photography in `~/Applications`. If you move the checkout, select its new location when prompted.
+
+- Select a photo or use the arrow keys. Press **F** to toggle its star and **E** to edit alt text. **Return** adds a line, **Command-Return** advances, and **Escape** returns to the grid.
+- Choose **Featured** to inspect the current stars. Edits keep photos in place. Select the tab or a filter again to refresh its results. **Done** refreshes a changed visit when there is nothing to save.
+- Choose **Review & Sync** to check all stars, removals, and descriptions, including hidden photos. Sync saves to the local catalog. Clearing a description restores the numbered gallery fallback.
+- Wait for imports to finish before syncing. If Sync stops, fix the reported file and retry. Completed edits stay saved. **Command-R** reloads the catalog and asks what to do with unsaved edits.
+
+Photography downloads missing previews from `images.mehow.io` to `.photo-cache`. It needs no R2 credentials. Run `photo publish` separately when the changes are ready to go public.
+
 ## Gallery
 
 All photos and each theme have their own order. A featured photo leads, followed by two ordinary photos. The pattern repeats until one group runs out. Each group favors the newest UTC import day and shuffles ties by photo ID. After two photos with the same orientation, the next slot favors a different orientation even if the photo is older.

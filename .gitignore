@@ -24,3 +24,4 @@
 *.RAF
 /.site-*/
 !/demo/media/**/*.jpg
+/app/.build/
