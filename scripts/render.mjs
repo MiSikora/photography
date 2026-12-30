@@ -147,7 +147,6 @@ function renderReader() {
     <button class="leave" aria-label="Close">${close}</button>
     <nav aria-label="Poems">
       <button aria-label="Previous poem">${previous}</button>
-      <span></span>
       <button aria-label="Next poem">${next}</button>
     </nav>
   </dialog>`;

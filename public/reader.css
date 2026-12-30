@@ -40,6 +40,7 @@
   overflow: hidden;
   background: #141414;
   color: #faf8f3;
+  --edge: clamp(8px, 1.5vw, 24px);
   --foot: env(safe-area-inset-bottom);
 }
 .reader::backdrop {
@@ -66,6 +67,12 @@
   place-items: center;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   padding: 62px 5vw calc(68px + var(--foot));
+}
+@media (width > 540px) {
+  .page .leaf,
+  .reader .print {
+    padding-inline: max(5vw, var(--edge) + 44px + 0.5rem);
+  }
 }
 .print {
   opacity: 0;
@@ -191,21 +198,24 @@
 }
 .reader nav:not([hidden]) {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--foot) + 10px);
+  inset: 0 var(--edge);
   display: flex;
   align-items: center;
-  gap: 16px;
-  font:
-    italic 16px "Source Serif 4",
-    Georgia,
-    serif;
-  font-variant-numeric: tabular-nums;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.reader nav button {
+  pointer-events: auto;
 }
 .reader nav button:disabled {
-  opacity: 0.24;
+  opacity: 0.35;
   cursor: default;
+}
+@media (max-width: 540px) {
+  .reader nav:not([hidden]) {
+    top: auto;
+    bottom: max(8px, var(--foot));
+  }
 }
 @media (max-height: 500px) {
   .leaf {
@@ -215,13 +225,9 @@
   .print {
     padding-block: 26px 56px;
   }
-  .reader nav:not([hidden]) {
-    gap: 0;
-    bottom: 4px;
-  }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  .print {
+  .reader .print {
     padding: 6px 58px;
   }
   .reader .leave {
@@ -230,20 +236,6 @@
   }
   .reader nav:not([hidden]) {
     inset: 6px;
-    transform: none;
-    justify-content: space-between;
-    pointer-events: none;
-  }
-  .reader nav button {
-    pointer-events: auto;
-  }
-  .reader nav span {
-    position: absolute;
-    bottom: 10px;
-    left: 0;
-    width: 44px;
-    text-align: center;
-    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

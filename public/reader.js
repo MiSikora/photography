@@ -152,8 +152,6 @@ export function setupReader(entries, motion) {
     }
     showSide(false);
     nav.hidden = !discovered;
-    nav.querySelector("span").textContent =
-      `${index + 1} / ${selection.length}`;
     back.disabled = index === 0;
     next.setAttribute(
       "aria-label",
