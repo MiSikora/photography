@@ -258,7 +258,11 @@ export function setupReader(entries, motion) {
   next.onclick = () => move(1);
   setupSwipe(reader, move);
   reader.onkeydown = (event) => {
-    if (event.key === "Escape") event.preventDefault();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (discovered && !event.repeat) leave.click();
+      return;
+    }
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
