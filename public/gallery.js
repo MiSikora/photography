@@ -203,10 +203,12 @@ function setupViewer() {
   let scene;
   let pending;
 
+  function revealTile(tile) {
+    tile.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+
   async function zoom(tile, opening) {
     if (!motion.matches) return;
-    if (!opening)
-      tile.scrollIntoView({ block: "nearest", behavior: "instant" });
     const from = tile.getBoundingClientRect();
     const image = scene.querySelector(".picture");
     const to = image.getBoundingClientRect();
@@ -272,6 +274,12 @@ function setupViewer() {
     current = tile;
     if (!tile) {
       showEye(false);
+      await new Promise(requestAnimationFrame);
+      if (current) {
+        if (current !== last) last.classList.remove("viewing");
+        return;
+      }
+      revealTile(last);
       if (scene.classList.contains("reading")) {
         if (motion.matches)
           await dialog.animate([{ opacity: 1 }, { opacity: 0 }], 290).finished;
@@ -322,6 +330,7 @@ function setupViewer() {
       incoming.style.visibility = "";
     }
     scene = incoming;
+    if (!opening) revealTile(tile);
     showPoem(reading);
     if (opening) {
       if (!reading) await zoom(tile, true);
