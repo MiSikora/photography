@@ -122,7 +122,7 @@ final class Catalog {
     enum Tab: String, CaseIterable {
         case all = "All photos"
         case featured = "Featured"
-        case verses = "Before You See"
+        case verses = "Posy"
     }
     enum Filter { case missingAlt, edited, withVerse, withoutVerse }
 

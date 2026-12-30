@@ -24,7 +24,7 @@ struct Review: View {
                                         change("Alt text", photo.savedAlt, photo.alt)
                                     }
                                     if photo.verseEdited {
-                                        change("Before You See", photo.savedVerse, photo.verse)
+                                        change("Posy", photo.savedVerse, photo.verse)
                                     }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
