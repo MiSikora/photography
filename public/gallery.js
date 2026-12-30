@@ -386,9 +386,6 @@ function setupViewer() {
   });
   previous.addEventListener("click", showPrevious);
   next.addEventListener("click", showNext);
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) selectPhoto(null);
-  });
   dialog.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
