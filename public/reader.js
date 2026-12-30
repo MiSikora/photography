@@ -82,13 +82,43 @@ export function setupReader(tiles, motion) {
   const reader = document.querySelector(".reader");
   const turn = reader.querySelector(".turn");
   const reading = reader.querySelector("#reading");
-  const [back, next] = reader.querySelectorAll("nav button");
+  const leave = reader.querySelector(".leave");
+  const nav = reader.querySelector("nav");
+  const [back, next] = nav.querySelectorAll("button");
   let index = 0;
   let page;
   let closing = false;
   animateEyeButton(entry, motion);
 
+  const hint = document.createElement("strong");
+  hint.lang = /^pl(-|$)/i.test(navigator.language) ? "pl" : "en";
+  hint.textContent = hint.lang === "pl" ? "dotknij mnie" : "touch me";
+  const storageKey = "photography.beforeYouSee.revealed";
+  let discovered = false;
+  let hintTimer;
+  try {
+    discovered = localStorage.getItem(storageKey) === "1";
+  } catch {}
+
+  function hideHint() {
+    clearTimeout(hintTimer);
+    hint.remove();
+  }
+
   function showSide(revealed) {
+    if (revealed && !discovered) {
+      hideHint();
+      discovered = true;
+      nav.hidden = false;
+      if (motion.matches)
+        nav.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 600,
+          easing: "ease-out",
+        });
+      try {
+        localStorage.setItem(storageKey, "1");
+      } catch {}
+    }
     page.classList.toggle("revealed", revealed);
     turn.setAttribute(
       "aria-label",
@@ -109,8 +139,11 @@ export function setupReader(tiles, motion) {
     page.className = "page";
     page.setAttribute("aria-hidden", "true");
     page.innerHTML =
-      '<span class="print"></span><span class="leaf" lang="pl"></span>';
-    page.querySelector(".leaf").textContent = tile.dataset.verse;
+      '<span class="print"></span><span class="leaf" lang="pl"><span class="words"><span></span></span></span>';
+    const words = page.querySelector(".words");
+    words.firstElementChild.textContent = tile.dataset.verse;
+    hideHint();
+    if (!discovered) hintTimer = setTimeout(() => words.append(hint), 3000);
     turn.append(page);
     if (previous) {
       if (motion.matches) {
@@ -128,8 +161,8 @@ export function setupReader(tiles, motion) {
       } else previous.remove();
     }
     showSide(false);
-    reader.querySelector("nav span").textContent =
-      `${index + 1} / ${tiles.length}`;
+    nav.hidden = !discovered;
+    nav.querySelector("span").textContent = `${index + 1} / ${tiles.length}`;
     back.disabled = index === 0;
     next.disabled = index === tiles.length - 1;
     turn.focus({ preventScroll: true });
@@ -152,6 +185,8 @@ export function setupReader(tiles, motion) {
     } catch {
       if (target !== page) return;
       turn.removeAttribute("aria-busy");
+      hideHint();
+      nav.hidden = false;
       turn.onclick = null;
       const error = document.createElement("span");
       error.lang = "en";
@@ -176,6 +211,7 @@ export function setupReader(tiles, motion) {
 
   function open() {
     if (reader.open) return;
+    leave.classList.remove("hovering");
     reader.showModal();
     if (motion.matches) reader.animate([{ opacity: 0 }, { opacity: 1 }], 620);
     load(index);
@@ -184,6 +220,7 @@ export function setupReader(tiles, motion) {
   async function close() {
     if (!reader.open || closing) return;
     closing = true;
+    hideHint();
     if (motion.matches) {
       await reader.animate(
         [{ opacity: getComputedStyle(reader).opacity }, { opacity: 0 }],
@@ -207,7 +244,11 @@ export function setupReader(tiles, motion) {
     history.state?.reader ? open() : close(),
   );
   if (history.state?.reader) open();
-  reader.querySelector(".leave").onclick = () => {
+  leave.onpointermove = (event) => {
+    if (event.pointerType === "mouse") leave.classList.add("hovering");
+  };
+  leave.onpointerleave = () => leave.classList.remove("hovering");
+  leave.onclick = () => {
     if (!closing && history.state?.reader) history.back();
   };
   reader.oncancel = (event) => event.preventDefault();

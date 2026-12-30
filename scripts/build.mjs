@@ -55,10 +55,14 @@ async function readerStyles(staging) {
   const fonts = "node_modules/@fontsource/source-serif-4";
   await copyFile(join(fonts, "LICENSE"), join(staging, "font-LICENSE.txt"));
   let css = await readFile("public/reader.css", "utf8");
-  for (const subset of ["latin", "latin-ext"]) {
-    const file = `source-serif-4-${subset}-400-italic.woff2`;
+  for (const font of [
+    "latin-400-italic",
+    "latin-ext-400-italic",
+    "latin-600-italic",
+  ]) {
+    const file = `source-serif-4-${font}.woff2`;
     const data = await readFile(join(fonts, "files", file), "base64");
-    css = css.replace(`./${subset}.woff2`, `data:font/woff2;base64,${data}`);
+    css = css.replace(`./${font}.woff2`, `data:font/woff2;base64,${data}`);
   }
   return css;
 }
