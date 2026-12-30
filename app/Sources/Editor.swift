@@ -15,16 +15,17 @@ struct Editor: View {
         VStack(spacing: 0) {
             header
             Divider()
-            HStack(spacing: 0) {
-                if photos.isEmpty {
-                    ContentUnavailableView("No photos", systemImage: "photo.on.rectangle")
-                } else {
-                    grid(photos)
-                }
-                if let photo = catalog.selected {
-                    Divider()
-                    inspector(photo)
-                        .frame(width: 350)
+            GeometryReader { area in
+                HStack(spacing: 0) {
+                    if photos.isEmpty {
+                        ContentUnavailableView("No photos", systemImage: "photo.on.rectangle")
+                    } else {
+                        grid(photos)
+                    }
+                    if let photo = catalog.selected {
+                        Divider()
+                        inspector(photo, width: area.size.width * 0.46)
+                    }
                 }
             }
             Divider()
@@ -218,9 +219,10 @@ struct Editor: View {
         .accessibilityLabel(photo.featured ? "Remove from Featured" : "Feature photo")
     }
 
-    private func inspector(_ photo: Photo) -> some View {
+    private func inspector(_ photo: Photo, width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             photo.preview(in: catalog.root, large: true)
+                .frame(maxHeight: width)
             HStack {
                 star(photo)
                 Text(photo.featured ? "Featured" : "Not featured")
@@ -228,9 +230,20 @@ struct Editor: View {
                 Button("Previous") { move(-1) }.disabled(photo.id == catalog.visible.first?.id)
                 Button("Next") { move(1) }.disabled(photo.id == catalog.visible.last?.id)
             }
-            Text(photo.id).font(.headline).textSelection(.enabled).lineLimit(2)
-            Text(photo.addedAt.map { "Added " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "Date unknown")
+            let id = Text(photo.id).font(.headline).textSelection(.enabled)
+            let date = Text(photo.addedAt.map { "Added " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "Date unknown")
                 .foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    id
+                    Spacer()
+                    date
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    id
+                    date
+                }
+            }
             let editingVerse = verses
             let label = editingVerse ? "Verse (optional)" : "Alt text"
             Text(label).font(.headline)
@@ -256,6 +269,8 @@ struct Editor: View {
             .disabled(photo.id == catalog.visible.last?.id)
         }
         .padding(18)
+        .frame(width: width)
+        .frame(maxHeight: .infinity, alignment: .top)
         .background(.bar)
     }
 }
