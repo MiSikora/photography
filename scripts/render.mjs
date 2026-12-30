@@ -26,7 +26,6 @@ function icon(path) {
 
 const close = icon("m6 6 12 12M6 18 18 6");
 const previous = icon("M20 12H4m6-6-6 6 6 6");
-const restart = icon("M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.4 7");
 const next = icon("M4 12h16m-6-6 6 6-6 6");
 
 function renderTile(photo, index, total) {
@@ -139,7 +138,10 @@ function renderReader() {
           wiersz o miłości<br>wyryty po wewnętrznej<br>stronie obrączki
         </span>
       </div>
-      <button class="restart" aria-label="Return to the first poem">${restart}</button>
+      <button class="restart">
+        <span lang="pl">od nowa</span>
+        <span lang="en">start again</span>
+      </button>
     </section>
     <button class="leave" aria-label="Close">${close}</button>
     <nav aria-label="Poems">

@@ -160,8 +160,18 @@
 .reader .restart {
   position: absolute;
   bottom: calc(var(--foot) + 10px);
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: clamp(19px, 1.6vw, 24px);
+  letter-spacing: inherit;
+  opacity: 0.75;
 }
-.reader .restart,
+.reader .restart:is(:hover, :focus-visible) {
+  outline: none;
+  opacity: 1;
+  font-weight: 600;
+}
 .reader .leave,
 .reader nav button {
   display: grid;

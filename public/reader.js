@@ -60,8 +60,8 @@ export function setupReader(entries, motion) {
   const hint = document.createElement("strong");
   hint.lang = /^pl(-|$)/i.test(navigator.language) ? "pl" : "en";
   hint.textContent = hint.lang === "pl" ? "dotknij mnie" : "touch me";
-  for (const verse of epilogue.querySelectorAll("span[lang]"))
-    verse.hidden = verse.lang !== hint.lang;
+  for (const text of epilogue.querySelectorAll("span[lang]"))
+    text.hidden = text.lang !== hint.lang;
   const storageKey = "photography.beforeYouSee.revealed";
   let discovered = false;
   let hintTimer;
