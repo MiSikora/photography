@@ -78,7 +78,7 @@ function renderThemes(themes, hasVerse) {
  <a class="all" href="${base}/" aria-current="page">All photos</a>
  <div class="theme-rail">${rail}</div>
  ${panels.join("\n")}
- ${hasVerse ? '<button class="verse-entry" title="Before You See" aria-label="Before You See" aria-haspopup="dialog"></button>' : ""}
+ ${hasVerse ? '<button class="verse-entry" title="Posy" aria-label="Posy" aria-haspopup="dialog"></button>' : ""}
  </nav>`;
 }
 
@@ -112,7 +112,7 @@ ${body}
 }
 
 function renderReader() {
-  return `<dialog class="reader" aria-label="Before You See" closedby="none">
+  return `<dialog class="reader" aria-label="Posy" closedby="none">
     <button class="turn" autofocus aria-describedby="reading"></button>
     <span id="reading" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
     <button class="leave" aria-label="Close">${close}</button>
