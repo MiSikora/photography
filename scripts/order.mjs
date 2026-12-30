@@ -34,7 +34,7 @@ export function orderPhotos(photos) {
   let previous;
   let run = 0;
   while (ordered.length < photos.length) {
-    const wantFeatured = ordered.length % 3 === 0;
+    const wantFeatured = ordered.length % 3 < 2;
     const group =
       featured.length && (wantFeatured || !ordinary.length)
         ? featured
