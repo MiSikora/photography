@@ -144,6 +144,36 @@
 .revealed .print {
   opacity: 1;
 }
+.reader .epilogue {
+  background: #0c0c0c;
+  text-align: center;
+  white-space: normal;
+  outline: none;
+}
+.epilogue[inert] {
+  opacity: 0;
+}
+.epilogue > div {
+  font-size: min(1em, 6.9vw);
+}
+.epilogue dfn {
+  font-size: 1.15em;
+}
+.epilogue small {
+  display: block;
+  margin: 0.3em 0 2.2em;
+  font-size: max(15px, 0.46em);
+  letter-spacing: 0.02em;
+  opacity: 0.65;
+}
+.reader .epilogue:not([inert]) ~ nav {
+  display: none;
+}
+.reader .restart {
+  position: absolute;
+  bottom: calc(var(--foot) + 10px);
+}
+.reader .restart,
 .reader .leave,
 .reader nav button {
   display: grid;
@@ -192,6 +222,9 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .epilogue:not([inert]) > div {
+    animation: ink 1100ms 330ms ease-out backwards;
+  }
   .reader .leave {
     transition: opacity 300ms ease;
   }

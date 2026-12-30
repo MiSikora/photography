@@ -41,6 +41,7 @@ export function setupReader(entries, motion) {
   const reader = document.querySelector(".reader");
   const turn = reader.querySelector(".turn");
   const reading = reader.querySelector("#reading");
+  const epilogue = reader.querySelector(".epilogue");
   const leave = reader.querySelector(".leave");
   const nav = reader.querySelector("nav");
   const [back, next] = nav.querySelectorAll("button");
@@ -59,6 +60,8 @@ export function setupReader(entries, motion) {
   const hint = document.createElement("strong");
   hint.lang = /^pl(-|$)/i.test(navigator.language) ? "pl" : "en";
   hint.textContent = hint.lang === "pl" ? "dotknij mnie" : "touch me";
+  for (const verse of epilogue.querySelectorAll("span[lang]"))
+    verse.hidden = verse.lang !== hint.lang;
   const storageKey = "photography.beforeYouSee.revealed";
   let discovered = false;
   let hintTimer;
@@ -99,6 +102,8 @@ export function setupReader(entries, motion) {
   async function load(position) {
     const tile = tiles[position];
     if (!tile || closing) return;
+    epilogue.inert = true;
+    turn.inert = false;
     index = position;
     try {
       sessionStorage.setItem(currentKey, tile.dataset.photo);
@@ -133,7 +138,10 @@ export function setupReader(entries, motion) {
     nav.hidden = !discovered;
     nav.querySelector("span").textContent = `${index + 1} / ${tiles.length}`;
     back.disabled = index === 0;
-    next.disabled = index === tiles.length - 1;
+    next.setAttribute(
+      "aria-label",
+      index === tiles.length - 1 ? "Read epilogue" : "Next poem",
+    );
     turn.focus({ preventScroll: true });
 
     const thumbnail = tile.querySelector("img");
@@ -221,14 +229,24 @@ export function setupReader(entries, motion) {
     if (!closing && history.state?.reader) history.back();
   };
   reader.oncancel = (event) => event.preventDefault();
-  back.onclick = () => load(index - 1);
-  next.onclick = () => load(index + 1);
+  function move(step) {
+    if (closing || !epilogue.inert) return;
+    if (index + step !== tiles.length) return load(index + step);
+    hideHint();
+    turn.inert = true;
+    epilogue.inert = false;
+    epilogue.focus({ preventScroll: true });
+  }
+
+  epilogue.querySelector(".restart").onclick = () => load(0);
+  back.onclick = () => move(-1);
+  next.onclick = () => move(1);
   reader.onkeydown = (event) => {
     if (event.key === "Escape") event.preventDefault();
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      load(index + (event.key === "ArrowLeft" ? -1 : 1));
+      move(event.key === "ArrowLeft" ? -1 : 1);
     }
   };
 }
