@@ -77,7 +77,42 @@ function animateEyeButton(entry, motion) {
   resetEye();
 }
 
-export function setupReader(tiles, motion) {
+const orderKey = "photography.beforeYouSee.order";
+const currentKey = "photography.beforeYouSee.current";
+
+function readingOrder(tiles) {
+  const remaining = new Map(tiles.map((tile) => [tile.dataset.photo, tile]));
+  const order = [];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(orderKey));
+    if (Array.isArray(saved)) {
+      for (const id of saved) {
+        const tile = remaining.get(id);
+        if (tile) {
+          order.push(tile);
+          remaining.delete(id);
+        }
+      }
+    }
+  } catch {}
+
+  const added = [...remaining.values()];
+  for (let i = added.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [added[i], added[j]] = [added[j], added[i]];
+  }
+  order.push(...added);
+  try {
+    sessionStorage.setItem(
+      orderKey,
+      JSON.stringify(order.map((tile) => tile.dataset.photo)),
+    );
+  } catch {}
+  return order;
+}
+
+export function setupReader(entries, motion) {
+  const tiles = readingOrder(entries);
   const entry = document.querySelector(".verse-entry");
   const reader = document.querySelector(".reader");
   const turn = reader.querySelector(".turn");
@@ -86,6 +121,13 @@ export function setupReader(tiles, motion) {
   const nav = reader.querySelector("nav");
   const [back, next] = nav.querySelectorAll("button");
   let index = 0;
+  try {
+    const current = sessionStorage.getItem(currentKey);
+    index = Math.max(
+      0,
+      tiles.findIndex((tile) => tile.dataset.photo === current),
+    );
+  } catch {}
   let page;
   let closing = false;
   animateEyeButton(entry, motion);
@@ -134,6 +176,9 @@ export function setupReader(tiles, motion) {
     const tile = tiles[position];
     if (!tile || closing) return;
     index = position;
+    try {
+      sessionStorage.setItem(currentKey, tile.dataset.photo);
+    } catch {}
     const previous = page;
     page = document.createElement("span");
     page.className = "page";
