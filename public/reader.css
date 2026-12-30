@@ -255,6 +255,11 @@
   .words {
     --hint-duration: 900ms;
   }
+  .reader .words > span {
+    /* Keep WebKit from switching text rasterization when scaling begins. */
+    --rest-scale: 1.0001;
+    transform: scale(var(--rest-scale));
+  }
   .words:has(strong) > span {
     animation: breathe 6s var(--hint-duration) ease-in-out infinite;
   }
@@ -265,7 +270,7 @@
     }
     86%,
     100% {
-      transform: none;
+      transform: scale(var(--rest-scale));
     }
   }
   .words strong {
