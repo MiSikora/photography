@@ -8,8 +8,10 @@ import {
   readFile,
   rm,
   stat,
+  writeFile,
 } from "node:fs/promises";
-import { basename, extname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, extname, join } from "node:path";
 import { promisify } from "node:util";
 import {
   cache,
@@ -24,11 +26,10 @@ import {
   archiveOriginal,
   download,
   isRemoteSource,
-  syncPhotos,
+  syncVariants,
 } from "./storage.mjs";
 import { readJpegKeywords } from "./keywords.mjs";
 import { matchThemes, readThemeMap } from "./themes.mjs";
-import { chooseFeatured, chooseFeaturedPhotos } from "./questions.mjs";
 
 const run = promisify(execFile);
 
@@ -67,20 +68,18 @@ async function createVariants(input, staging) {
   return [...byWidth.values()];
 }
 
-async function cacheVariants(id, variants) {
+async function revisionOf(variants) {
   const hash = createHash("sha256");
   for (const variant of variants) hash.update(await readFile(variant.output));
 
-  const revision = hash.digest("hex").slice(0, 24);
-  await mkdir(join(cache, id, revision), { recursive: true });
+  return hash.digest("hex").slice(0, 24);
+}
+
+async function cacheVariants(photo, variants) {
+  await mkdir(join(cache, photo.id, photo.revision), { recursive: true });
   for (const variant of variants) {
-    const key = mediaKey({ id, revision }, variant);
-    await copyFile(variant.output, join(cache, key));
+    await copyFile(variant.output, join(cache, mediaKey(photo, variant)));
   }
-  return {
-    revision,
-    variants: variants.map(({ width, height }) => ({ width, height })),
-  };
 }
 
 const jpeg = /\.jpe?g$/i;
@@ -117,81 +116,93 @@ async function planImport(sources, customId) {
   });
 }
 
-async function importPhoto(
-  { source, id, existing },
-  { alt, interactive, featured, themeMap },
-) {
-  const staging = await mkdtemp(join(cache, "import-"));
+function fingerprint({ revision, topics, hierarchicalSubject = [] }, digest) {
+  return JSON.stringify({ digest, revision, topics, hierarchicalSubject });
+}
+
+async function importPhoto({ source, id, existing }, dryRun) {
+  const staging = await mkdtemp(join(tmpdir(), "photo-import-"));
   try {
-    const input = resolve(staging, "source.jpg");
+    const input = join(staging, "source.jpg");
     if (isRemoteSource(source)) await download(source, input);
     else await copyFile(source, input);
 
-    const details = {
-      id,
-      addedAt: existing ? existing.addedAt : new Date().toISOString(),
-      featured: featured?.has(id) ?? existing?.featured,
-      alt: alt?.trim() ?? existing?.alt,
-      ...(await readJpegKeywords(input)),
-    };
-    if (themeMap) {
-      const themes = matchThemes(details.topics, themeMap);
-      return { ...details, mappedThemes: themes.map((theme) => theme.name) };
+    const digest = createHash("sha256")
+      .update(await readFile(input))
+      .digest("hex");
+    const record = join(cache, id, "import.json");
+    if (existing) {
+      const last = await readFile(record, "utf8").catch((error) => {
+        if (error.code !== "ENOENT") throw error;
+      });
+      if (last === fingerprint(existing, digest))
+        return {
+          photo: existing,
+          archive: "skip",
+          uploads: [],
+          catalog: "skip",
+        };
     }
-    console.log("JPEG keywords:", details.topics.join(", ") || "none");
-    if (interactive) details.featured = await chooseFeatured(existing);
+
+    const keywords = await readJpegKeywords(input);
     const variants = await createVariants(input, staging);
-    const cached = await cacheVariants(details.id, variants);
-    const photo = { ...details, ...cached };
-    await archiveOriginal(photo.id, input);
-    await syncPhotos([photo]);
-    await savePhoto(photo);
-    console.log(`Saved photos/${photo.id}.json.`);
+    const photo = {
+      ...(existing ?? {
+        id,
+        addedAt: new Date().toISOString(),
+        featured: false,
+      }),
+      ...keywords,
+      revision: await revisionOf(variants),
+      variants: variants.map(({ width, height }) => ({ width, height })),
+    };
+    const catalog = !existing
+      ? "create"
+      : fingerprint(photo) === fingerprint(existing)
+        ? "skip"
+        : "update";
+    if (!dryRun) await cacheVariants(photo, variants);
+    const archived = await archiveOriginal(id, digest, input, dryRun);
+    const uploads = await syncVariants(photo, dryRun);
+    if (!dryRun) {
+      if (catalog !== "skip") await savePhoto(photo);
+      await writeFile(record, fingerprint(photo, digest));
+    }
+    return { photo, archive: archived ? "upload" : "skip", uploads, catalog };
   } finally {
     await rm(staging, { recursive: true, force: true });
   }
 }
 
-export async function addPhotos(source, values, interactive) {
+export async function addPhotos(source, { id, "dry-run": dryRun }) {
   const folder = !isRemoteSource(source) && (await stat(source)).isDirectory();
-  if (folder && (values.id !== undefined || values.alt !== undefined))
-    throw new Error("Use --id and --alt with a single JPEG only.");
+  if (folder && id !== undefined)
+    throw new Error("Use --id with a single JPEG only.");
   if (!folder && !jpeg.test(source))
     throw new Error("Select a JPEG file or folder.");
 
   const sources = folder ? await folderJpegs(source) : [source];
-  const jobs = await planImport(sources, values.id);
-  const pending = jobs.filter((job) => values.replace || !job.existing);
-  if (!folder && !pending.length)
-    throw new Error(
-      `Photo "${jobs[0].id}" already exists. Use --replace to replace it, or --id to create another entry.`,
-    );
-
-  const dryRun = values["dry-run"];
-  const options = {
-    alt: values.alt,
-    interactive: interactive && !folder,
-    themeMap: dryRun ? await readThemeMap() : undefined,
-    featured:
-      folder && interactive && !dryRun && pending.length
-        ? await chooseFeaturedPhotos(pending)
-        : undefined,
-  };
-  if (pending.length) await mkdir(cache, { recursive: true });
+  const jobs = await planImport(sources, id);
+  const themeMap = dryRun && (await readThemeMap());
   const previews = [];
+  let changed = 0;
   for (const [index, job] of jobs.entries()) {
     const file = basename(job.source);
-    if (job.existing && !values.replace) {
-      if (dryRun) previews.push({ file, id: job.id, skipped: true });
-      else console.log(`Skipping ${file} (already imported).`);
-      continue;
-    }
     if (folder && !dryRun) console.log(`[${index + 1}/${jobs.length}] ${file}`);
     try {
-      const result = await importPhoto(job, options);
-      if (dryRun) previews.push(folder ? { file, ...result } : result);
+      const { photo, ...actions } = await importPhoto(job, dryRun);
+      if (dryRun) {
+        const mappedThemes = matchThemes(photo.topics, themeMap).map(
+          (theme) => theme.name,
+        );
+        previews.push({ file, ...photo, mappedThemes, ...actions });
+      } else if (actions.catalog === "skip") {
+        console.log(`Catalog unchanged for ${photo.id}.`);
+      } else {
+        changed++;
+        console.log(`Saved photos/${photo.id}.json.`);
+      }
     } catch (error) {
-      if (!folder || error.name === "ExitPromptError") throw error;
       throw new Error(`Import stopped at "${file}": ${error.message}`, {
         cause: error,
       });
@@ -203,7 +214,7 @@ export async function addPhotos(source, values, interactive) {
   }
   if (folder)
     console.log(
-      `Imported ${pending.length}, skipped ${jobs.length - pending.length}.`,
+      `Catalog changes: ${changed}, unchanged: ${jobs.length - changed}.`,
     );
-  if (pending.length) console.log("Run photo publish to update the gallery.");
+  if (changed) console.log("Run photo publish to update the gallery.");
 }

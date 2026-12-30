@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -64,29 +63,7 @@ export async function download(source, path) {
   await writeFile(path, Body);
 }
 
-export async function archiveOriginal(id, path) {
-  const body = await readFile(path);
-  const digest = createHash("sha256").update(body).digest("hex");
-  const key = `${id}/${digest}.jpg`;
-  try {
-    await r2().send(
-      new PutObjectCommand({
-        Bucket: archive,
-        Key: key,
-        CacheControl: "private, no-store",
-        Body: body,
-        ContentType: "image/jpeg",
-        IfNoneMatch: "*",
-      }),
-    );
-  } catch (error) {
-    const alreadyArchived = error.$metadata?.httpStatusCode === 412;
-    if (!alreadyArchived) throw error;
-  }
-  console.log(`Archived original in r2://${archive}/${key}`);
-}
-
-async function variantExists(target) {
+async function objectExists(target) {
   try {
     await r2().send(new HeadObjectCommand(target));
     return true;
@@ -96,31 +73,61 @@ async function variantExists(target) {
   }
 }
 
+export async function archiveOriginal(id, digest, path, dryRun) {
+  const target = { Bucket: archive, Key: `${id}/${digest}.jpg` };
+  if (await objectExists(target)) return false;
+  if (dryRun) return true;
+  try {
+    await r2().send(
+      new PutObjectCommand({
+        ...target,
+        CacheControl: "private, no-store",
+        Body: await readFile(path),
+        ContentType: "image/jpeg",
+        IfNoneMatch: "*",
+      }),
+    );
+  } catch (error) {
+    if (error.$metadata?.httpStatusCode === 412) return false;
+    throw error;
+  }
+  console.log(`Archived original in r2://${archive}/${target.Key}`);
+  return true;
+}
+
 async function uploadMissingVariant(key, dryRun) {
   const target = { Bucket: gallery, Key: key };
-  if (await variantExists(target)) return;
-  const body = await readFile(join(cache, key));
-  if (dryRun) {
-    console.log(`Would upload ${key}`);
-    return;
-  }
+  if (await objectExists(target)) return;
+  if (dryRun) return key;
   await r2().send(
     new PutObjectCommand({
       ...target,
-      Body: body,
+      Body: await readFile(join(cache, key)),
       ContentType: "image/jpeg",
       CacheControl: "public,max-age=31536000,immutable",
     }),
   );
   console.log(`Uploaded ${key}`);
+  return key;
+}
+
+export async function syncVariants(photo, dryRun) {
+  const uploaded = await Promise.all(
+    photo.variants.map((variant) =>
+      uploadMissingVariant(mediaKey(photo, variant), dryRun),
+    ),
+  );
+  return uploaded.filter(Boolean);
 }
 
 export async function syncPhotos(photos, { dryRun = false } = {}) {
   for (const photo of photos) {
-    await Promise.all(
-      photo.variants.map((variant) =>
-        uploadMissingVariant(mediaKey(photo, variant), dryRun),
-      ),
-    );
+    const missing = await syncVariants(photo, dryRun);
+    if (dryRun) {
+      for (const key of missing) {
+        await readFile(join(cache, key));
+        console.log(`Would upload ${key}`);
+      }
+    }
   }
 }

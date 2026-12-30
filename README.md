@@ -24,16 +24,21 @@ For Cloudflare R2, set `PHOTOGRAPHY_R2_ENDPOINT`, `PHOTOGRAPHY_R2_ACCESS_KEY_ID`
 | `photo add /path/to/photo.jpg --dry-run` | Preview the import without uploading.                                       |
 | `photo add /path/to/photo.jpg`           | Archive the original privately and upload public copies immediately.        |
 | `photo add /path/to/folder --dry-run`    | Preview all JPEGs in a folder and see which ones would be skipped.          |
-| `photo add /path/to/folder`              | Choose featured photos, then upload all new JPEGs to R2.                    |
+| `photo add /path/to/folder`              | Import all JPEGs in the folder.                                             |
 | `photo edit`                             | Change whether a photo is featured.                                         |
 | `photo remove`                           | Remove a photo from the gallery. Public copies remain accessible.           |
 | `photo publish --dry-run`                | Check pending changes without publishing.                                   |
 | `photo publish`                          | Update the gallery and publish all photo keywords to the public repository. |
 
-Folder imports skip hidden files, subfolders, and existing photo IDs. Use `--replace` to update existing photos too.
-Press Space to toggle featured photos and Enter to start the upload.
+Use a local JPEG, an `r2://bucket/key.jpg` or `s3://bucket/key.jpg` URL, or a local folder. Folders skip hidden files and subfolders. Use `--id` to override the filename-based ID for one JPEG.
 
-Public JPEGs have a maximum long edge of 1800 px. For panoramas and tall photos where one side is at least twice as long as the other, the limit is 2400 px.
+Matching IDs update automatically. Imports refresh keywords and preserve the original import date, featured status, and alt text. New photos start unfeatured without alt text.
+
+Each distinct original goes into the private archive. Imports upload only missing public copies. If a folder import stops, fix the reported file and run the same command again. Deleting `.photo-cache` makes the next import compare the photos again.
+
+Use `--dry-run` to preview archive, public upload, and catalog changes. It needs R2 credentials to check storage for new or uncertain exports. It leaves the catalog, cache, and storage unchanged.
+
+New public JPEGs have a maximum long edge of 1800 px. Older panoramas and tall photos can reach 2400 px.
 
 Edit [gallery.config.json](gallery.config.json) to choose gallery themes. A theme appears once three photos share it.
 

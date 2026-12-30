@@ -1,5 +1,4 @@
-import { checkbox, confirm, search } from "@inquirer/prompts";
-import { basename } from "node:path";
+import { confirm, search } from "@inquirer/prompts";
 
 export async function choosePhoto(photos, id, message) {
   if (!photos.length) throw new Error("The gallery is empty.");
@@ -28,16 +27,4 @@ export function chooseFeatured(photo) {
     message: "Feature this photo?",
     default: photo?.featured ?? false,
   });
-}
-
-export async function chooseFeaturedPhotos(photos) {
-  const ids = await checkbox({
-    message: `Select featured photos. Press Enter to upload all ${photos.length} JPEGs to R2.`,
-    choices: photos.map(({ id, source, existing }) => ({
-      name: basename(source),
-      value: id,
-      checked: existing?.featured ?? false,
-    })),
-  });
-  return new Set(ids);
 }

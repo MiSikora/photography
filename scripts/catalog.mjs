@@ -91,9 +91,13 @@ function validateDimensions(variants, path) {
 }
 
 export async function readCatalog(directory = "photos") {
-  if (directory === "photos") await mkdir(directory, { recursive: true });
   const photos = [];
-  const files = (await readdir(directory))
+  const files = (
+    await readdir(directory).catch((error) => {
+      if (directory === "photos" && error.code === "ENOENT") return [];
+      throw error;
+    })
+  )
     .filter((name) => name.endsWith(".json"))
     .sort();
   for (const file of files) photos.push(await readPhoto(directory, file));

@@ -12,14 +12,13 @@ import { publish } from "./publish.mjs";
 
 const usage = `Usage:
   photo add [path]              Upload a JPEG or the JPEGs in a folder to R2
-  photo add path --dry-run      Preview metadata without uploading
-  photo add path --replace      Refresh matching photos and add new ones
+  photo add path --dry-run      Preview uploads and catalog changes
   photo edit [id]               Edit featured status
   photo remove [id]             Remove a photo from the gallery
   photo publish [--dry-run]     Build, commit metadata and push trunk
 
-Folders skip subfolders, hidden files, and existing photos by default.
-Use --id and --alt with a single JPEG only.
+Matching photo IDs update automatically. Folders skip hidden files and subfolders.
+Use --id with a single JPEG only.
 Edit gallery.config.json to choose gallery themes.`;
 
 async function main() {
@@ -54,13 +53,18 @@ function runPublish(args) {
 }
 
 async function runAdd(args, cwd) {
+  for (const arg of args) {
+    if (arg === "--") break;
+    if (/^--(alt|replace)(=|$)/.test(arg))
+      throw new Error(
+        "Remove --replace and --alt. Updates are automatic. Edit alt text in the Mac app.",
+      );
+  }
   const { positionals, values } = parseArgs({
     args,
     allowPositionals: true,
     options: {
       id: { type: "string" },
-      alt: { type: "string" },
-      replace: { type: "boolean" },
       "dry-run": { type: "boolean" },
     },
   });
@@ -71,7 +75,7 @@ async function runAdd(args, cwd) {
   const source = isRemoteSource(path)
     ? path
     : resolve(cwd, path.replace(/^~\//, homedir() + "/"));
-  return addPhotos(source, values, process.stdin.isTTY);
+  return addPhotos(source, values);
 }
 
 async function updatePhoto(command, args) {
