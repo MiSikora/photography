@@ -140,8 +140,8 @@ function renderReader() {
         </span>
       </div>
       <button class="restart">
-        <span lang="pl">od nowa</span>
-        <span lang="en">start again</span>
+        <span lang="pl">kolejne dziesięć</span>
+        <span lang="en">another ten</span>
       </button>
     </section>
     <button class="leave" aria-label="Close">${close}</button>

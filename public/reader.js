@@ -2,42 +2,54 @@ import { createEye } from "./eye.js";
 import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
 import { setupSwipe } from "./navigation.js";
 
-const orderKey = "photography.beforeYouSee.order";
-const currentKey = "photography.beforeYouSee.current";
+const readingKey = "photography.beforeYouSee.reading";
 
-function readingOrder(tiles) {
-  const remaining = new Map(tiles.map((tile) => [tile.dataset.photo, tile]));
-  const order = [];
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(orderKey));
-    if (Array.isArray(saved)) {
-      for (const id of saved) {
-        const tile = remaining.get(id);
-        if (tile) {
-          order.push(tile);
-          remaining.delete(id);
-        }
-      }
-    }
-  } catch {}
+const readingSize = 10;
 
-  const added = [...remaining.values()];
-  for (let i = added.length - 1; i > 0; i--) {
+function fillReading(ids, reading, seen, previous) {
+  const size = Math.min(readingSize, ids.length);
+  if (reading.length >= size) return;
+  const pool = ids.filter((id) => !reading.includes(id));
+  for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [added[i], added[j]] = [added[j], added[i]];
+    [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  order.push(...added);
-  try {
-    sessionStorage.setItem(
-      orderKey,
-      JSON.stringify(order.map((tile) => tile.dataset.photo)),
-    );
-  } catch {}
-  return order;
+
+  // Finish the current cycle first. Within each cycle, prefer a gap of one reading.
+  function priority(id) {
+    return (seen.has(id) ? 2 : 0) + (previous.includes(id) ? 1 : 0);
+  }
+  pool.sort((a, b) => priority(a) - priority(b));
+  if (
+    pool[0] === previous.at(-1) &&
+    pool.length > 1 &&
+    priority(pool[0]) === priority(pool[1])
+  ) {
+    [pool[0], pool[1]] = [pool[1], pool[0]];
+  }
+  for (const id of pool.slice(0, size - reading.length)) {
+    if (seen.has(id)) seen.clear();
+    seen.add(id);
+    reading.push(id);
+  }
 }
 
 export function setupReader(entries, motion) {
-  const tiles = readingOrder(entries);
+  const catalog = new Map(entries.map((tile) => [tile.dataset.photo, tile]));
+  const ids = [...catalog.keys()];
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(readingKey));
+  } catch {}
+  function validIds(list) {
+    return Array.isArray(list)
+      ? [...new Set(list)].filter((id) => catalog.has(id))
+      : [];
+  }
+  let selection = validIds(saved?.selection).slice(0, readingSize);
+  const seen = new Set(validIds(saved?.seen));
+  fillReading(ids, selection, seen, []);
+
   const entry = document.querySelector(".verse-entry");
   const reader = document.querySelector(".reader");
   const turn = reader.querySelector(".turn");
@@ -46,14 +58,21 @@ export function setupReader(entries, motion) {
   const leave = reader.querySelector(".leave");
   const nav = reader.querySelector("nav");
   const [back, next] = nav.querySelectorAll("button");
-  let index = 0;
-  try {
-    const current = sessionStorage.getItem(currentKey);
-    index = Math.max(
-      0,
-      tiles.findIndex((tile) => tile.dataset.photo === current),
-    );
-  } catch {}
+  let index = Math.max(0, selection.indexOf(saved?.current));
+  let finished = saved?.finished && selection.includes(saved.current);
+  function save() {
+    try {
+      localStorage.setItem(
+        readingKey,
+        JSON.stringify({
+          selection,
+          seen: [...seen],
+          current: selection[index],
+          finished,
+        }),
+      );
+    } catch {}
+  }
   let page;
   let closing = false;
   createEye(entry, motion, { blink: true });
@@ -94,18 +113,17 @@ export function setupReader(entries, motion) {
     reading.lang = revealed ? "en" : "pl";
     reading.textContent = revealed
       ? page.querySelector("img").alt
-      : tiles[index].dataset.verse;
+      : catalog.get(selection[index]).dataset.verse;
   }
 
   async function load(position) {
-    const tile = tiles[position];
+    const tile = catalog.get(selection[position]);
     if (!tile || closing) return;
     epilogue.inert = true;
     turn.inert = false;
     index = position;
-    try {
-      sessionStorage.setItem(currentKey, tile.dataset.photo);
-    } catch {}
+    finished = false;
+    save();
     const previous = page;
     page = document.createElement("span");
     page.className = "page";
@@ -134,11 +152,12 @@ export function setupReader(entries, motion) {
     }
     showSide(false);
     nav.hidden = !discovered;
-    nav.querySelector("span").textContent = `${index + 1} / ${tiles.length}`;
+    nav.querySelector("span").textContent =
+      `${index + 1} / ${selection.length}`;
     back.disabled = index === 0;
     next.setAttribute(
       "aria-label",
-      index === tiles.length - 1 ? "Read epilogue" : "Next poem",
+      index === selection.length - 1 ? "Read epilogue" : "Next poem",
     );
     turn.focus({ preventScroll: true });
 
@@ -194,7 +213,8 @@ export function setupReader(entries, motion) {
     } catch {}
     leave.classList.remove("hovering");
     reader.showModal();
-    load(index);
+    if (finished && discovered) showEpilogue();
+    else load(index);
     if (motion.matches)
       await reader.animate([{ opacity: 0 }, { opacity: 1 }], 620).finished;
     if (reader.open && !closing) setGalleryHidden(true);
@@ -242,15 +262,24 @@ export function setupReader(entries, motion) {
   reader.oncancel = (event) => event.preventDefault();
   function move(step) {
     if (!discovered || closing || !epilogue.inert) return;
-    if (index + step !== tiles.length) return load(index + step);
+    if (index + step !== selection.length) return load(index + step);
+    showEpilogue();
+  }
+
+  function showEpilogue() {
+    finished = true;
+    save();
     hideHint();
     turn.inert = true;
     epilogue.inert = false;
     epilogue.focus({ preventScroll: true });
   }
 
-  epilogue.querySelector(".restart").onclick = () => {
-    if (closing) return;
+  epilogue.onclick = () => {
+    if (closing || epilogue.inert) return;
+    const previous = selection;
+    selection = [];
+    fillReading(ids, selection, seen, previous);
     clearPage();
     load(0);
   };

@@ -133,6 +133,7 @@
   opacity: 1;
 }
 .reader .epilogue {
+  cursor: pointer;
   background: #0c0c0c;
   text-align: center;
   white-space: normal;
