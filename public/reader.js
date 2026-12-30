@@ -66,9 +66,6 @@ export function setupReader(entries, motion) {
   const storageKey = "photography.beforeYouSee.revealed";
   let discovered = false;
   let hintTimer;
-  try {
-    discovered = localStorage.getItem(storageKey) === "1";
-  } catch {}
 
   function hideHint() {
     clearTimeout(hintTimer);
@@ -165,11 +162,11 @@ export function setupReader(entries, motion) {
       if (target !== page) return;
       turn.removeAttribute("aria-busy");
       hideHint();
-      nav.hidden = false;
-      turn.onclick = null;
+      turn.setAttribute("aria-label", "Retry photograph");
+      turn.onclick = () => load(index);
       const error = document.createElement("span");
       error.lang = "en";
-      error.textContent = "Photo unavailable";
+      error.textContent = "Photo unavailable. Tap to retry.";
       target.querySelector(".leaf").append(error);
       reading.append(error.cloneNode(true));
       return;
@@ -185,11 +182,15 @@ export function setupReader(entries, motion) {
         clear;
     else clear();
     turn.removeAttribute("aria-busy");
-    if (waiting) showSide(true);
+    if (waiting && !closing) showSide(true);
   }
 
   function open() {
     if (reader.open) return;
+    // Another tab may have revealed a photo since this gallery loaded.
+    try {
+      discovered ||= localStorage.getItem(storageKey) === "1";
+    } catch {}
     leave.classList.remove("hovering");
     reader.showModal();
     if (motion.matches) reader.animate([{ opacity: 0 }, { opacity: 1 }], 620);
@@ -236,7 +237,7 @@ export function setupReader(entries, motion) {
   };
   reader.oncancel = (event) => event.preventDefault();
   function move(step) {
-    if (closing || !epilogue.inert) return;
+    if (!discovered || closing || !epilogue.inert) return;
     if (index + step !== tiles.length) return load(index + step);
     hideHint();
     turn.inert = true;
