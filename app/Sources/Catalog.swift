@@ -51,11 +51,14 @@ struct Photo: Identifiable, Hashable, Sendable {
             previous = w
         }
         widths = record.variants.map(\.width)
-        addedAt = try record.addedAt.map {
-            if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse($0) {
+        addedAt = try record.addedAt.map { timestamp in
+            var value = timestamp
+            if value.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil { value += "T00:00:00Z" }
+            if value.contains(/T[\d:.]+$/) { value += "Z" }
+            if let date = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(value) {
                 return date
             }
-            return try Date.ISO8601FormatStyle().parse($0)
+            return try Date.ISO8601FormatStyle().parse(value)
         }
         savedFeatured = record.featured ?? false
         featured = savedFeatured
