@@ -194,6 +194,13 @@ export function setupReader(entries, motion) {
     load(index);
   }
 
+  function clearPage() {
+    page = null;
+    turn.onclick = null;
+    turn.replaceChildren();
+    reader.querySelectorAll(".glow").forEach((node) => node.remove());
+  }
+
   async function close() {
     if (!reader.open || closing) return;
     closing = true;
@@ -205,10 +212,7 @@ export function setupReader(entries, motion) {
       ).finished;
     }
     reader.close();
-    page = null;
-    turn.onclick = null;
-    turn.replaceChildren();
-    reader.querySelectorAll(".glow").forEach((node) => node.remove());
+    clearPage();
     closing = false;
     if (history.state?.reader) open();
   }
@@ -238,7 +242,11 @@ export function setupReader(entries, motion) {
     epilogue.focus({ preventScroll: true });
   }
 
-  epilogue.querySelector(".restart").onclick = () => load(0);
+  epilogue.querySelector(".restart").onclick = () => {
+    if (closing) return;
+    clearPage();
+    load(0);
+  };
   back.onclick = () => move(-1);
   next.onclick = () => move(1);
   reader.onkeydown = (event) => {
