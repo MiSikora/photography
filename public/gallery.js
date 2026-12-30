@@ -1,6 +1,16 @@
 import { layoutPhotos } from "./layout.js";
 import { setupNavigation, isPlainClick } from "./navigation.js";
 
+// Direct photo visits start with the full image and load the shared grid once.
+const entry = document.querySelector(".photo-entry");
+if (entry) {
+  const response = await fetch(entry.dataset.gallery);
+  if (!response.ok) throw new Error("Cannot load gallery");
+  const template = document.createElement("template");
+  template.innerHTML = await response.text();
+  entry.replaceWith(template.content);
+}
+
 const gallery = document.querySelector(".gallery");
 const allTiles = gallery ? [...gallery.children] : [];
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
@@ -93,7 +103,7 @@ function setupPhotoLoading(dialog) {
 
     const photo = new Image();
     photo.fetchPriority = priority;
-    photo.src = tile.href;
+    photo.src = tile.querySelector("img").src;
     preloaded.set(tile, photo);
     return photo;
   }
@@ -137,7 +147,7 @@ function setupPhotoLoading(dialog) {
     if (
       (!photo.complete || !photo.naturalWidth) &&
       thumbnail.naturalWidth &&
-      thumbnail.currentSrc !== tile.href
+      thumbnail.currentSrc !== thumbnail.src
     ) {
       visible = new Image(
         Number(thumbnail.getAttribute("width")),
@@ -197,15 +207,15 @@ function setupViewer() {
   }
 
   copy.addEventListener("click", async () => {
-    const link = location.href;
+    const link = current.href;
     try {
       await navigator.clipboard.writeText(link);
-      if (location.href !== link) return;
+      if (current?.href !== link) return;
       status.textContent = "Link copied";
       clearTimeout(feedbackTimer);
       feedbackTimer = setTimeout(() => (status.textContent = ""), 2000);
     } catch {
-      if (location.href === link) window.prompt("Copy photo link", link);
+      if (current?.href === link) window.prompt("Copy photo link", link);
     }
   });
 

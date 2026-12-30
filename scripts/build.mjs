@@ -1,16 +1,23 @@
+import { hash } from "node:crypto";
 import {
   copyFile,
   mkdir,
   mkdtemp,
+  readFile,
   rename,
   rm,
   writeFile,
 } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, extname, join } from "node:path";
 import { base, mediaOrigin } from "./config.mjs";
 import { cache, mediaKey, readCatalog } from "./catalog.mjs";
 import { readThemeMap, selectGallery } from "./themes.mjs";
-import { faviconLink, renderPage } from "./render.mjs";
+import {
+  faviconLink,
+  renderPage,
+  renderGallery,
+  renderPhotoPage,
+} from "./render.mjs";
 
 export const previewDirectory = ".preview";
 
@@ -44,8 +51,45 @@ async function imageUrl(key, localMedia, staging) {
   return `${base}/media/${key}`;
 }
 
-async function writePages(staging, photos, themes) {
-  await writeFile(join(staging, "index.html"), renderPage({ photos, themes }));
+async function writeAssets(staging) {
+  async function asset(file, imports = []) {
+    let text = await readFile(join("public", file), "utf8");
+    // Keep the original URL available to previously cached HTML.
+    await writeFile(join(staging, file), text);
+    for (const [source, target] of imports) {
+      text = text.replaceAll(`"./${source}"`, `"./${target}"`);
+    }
+    const ext = extname(file);
+    const id = hash("sha256", text).slice(0, 16);
+    const name = `${file.slice(0, -ext.length)}.${id}${ext}`;
+    await writeFile(join(staging, name), text);
+    return name;
+  }
+
+  await copyFile(join("public", "favicon.svg"), join(staging, "favicon.svg"));
+  const style = await asset("style.css");
+  const layout = await asset("layout.js");
+  const navigation = await asset("navigation.js");
+  const gallery = await asset("gallery.js", [
+    ["layout.js", layout],
+    ["navigation.js", navigation],
+  ]);
+  return { style, layout, gallery };
+}
+
+async function writePages(staging, photos, themes, assets) {
+  const markup = renderGallery({ photos, themes });
+  await writeFile(join(staging, "index.html"), renderPage(markup, assets));
+  const fragment = `gallery.${hash("sha256", markup).slice(0, 16)}.html`;
+  await writeFile(join(staging, fragment), markup);
+  for (const photo of photos) {
+    const directory = join(staging, photo.id);
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      join(directory, "index.html"),
+      renderPhotoPage(photo, assets, fragment),
+    );
+  }
   for (const { slug } of themes) {
     const directory = join(staging, "themes", slug);
     const url = base + "/?theme=" + slug;
@@ -78,16 +122,7 @@ export async function build({
   const output = preview ? previewDirectory : "dist";
   const staging = await mkdtemp(".site-");
   try {
-    const assets = [
-      "style.css",
-      "gallery.js",
-      "layout.js",
-      "navigation.js",
-      "favicon.svg",
-    ];
-    for (const file of assets) {
-      await copyFile(join("public", file), join(staging, file));
-    }
+    const assets = await writeAssets(staging);
 
     for (const photo of photos) {
       for (const variant of photo.variants) {
@@ -98,7 +133,7 @@ export async function build({
         );
       }
     }
-    await writePages(staging, photos, themes);
+    await writePages(staging, photos, themes, assets);
     await writeFile(join(staging, ".nojekyll"), "");
     if (dryRun) return photos;
     await rm(output, { recursive: true, force: true });

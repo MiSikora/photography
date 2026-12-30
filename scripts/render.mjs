@@ -23,7 +23,7 @@ function renderTile(photo, index, total) {
   const srcset = variants
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
-  return `<a class="tile" data-photo="${escapeHtml(photo.id)}" href="${src}" style="--ratio:${width} / ${height}">
+  return `<a class="tile" data-photo="${escapeHtml(photo.id)}" href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
       <img src="${src}" srcset="${escapeHtml(srcset)}"
         sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
         alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
@@ -70,11 +70,10 @@ function renderThemes(themes) {
  </nav>`;
 }
 
-export function renderPage({ photos, themes }) {
-  const tiles = photos
-    .map((photo, i) => renderTile(photo, i, photos.length))
-    .join("\n");
-
+export function renderPage(
+  body,
+  { style = "style.css", layout = "layout.js", gallery = "gallery.js" } = {},
+) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -82,8 +81,8 @@ export function renderPage({ photos, themes }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title}</title>
   ${faviconLink}
-  <link rel="stylesheet" href="${base}/style.css">
-  <link rel="modulepreload" href="${base}/layout.js">
+  <link rel="stylesheet" href="${base}/${style}">
+  <link rel="modulepreload" href="${base}/${layout}">
   <script>
     // Keep the fallback grid out of the first frame while the modules load.
     document.documentElement.classList.add("preparing");
@@ -91,10 +90,21 @@ export function renderPage({ photos, themes }) {
       document.documentElement.classList.remove("preparing");
     });
   </script>
-  <script type="module" src="${base}/gallery.js"></script>
+  <script type="module" src="${base}/${gallery}"></script>
 </head>
 <body>
-  ${renderThemes(themes)}
+${body}
+</body>
+</html>
+`;
+}
+
+export function renderGallery({ photos, themes }) {
+  const tiles = photos
+    .map((photo, i) => renderTile(photo, i, photos.length))
+    .join("\n");
+
+  return `  ${renderThemes(themes)}
   <main class="frame">
     <h1 class="visually-hidden">${title}</h1>
     ${tiles ? `<div class="gallery">${tiles}</div>` : '<p class="empty">No photos yet.</p>'}
@@ -114,7 +124,28 @@ export function renderPage({ photos, themes }) {
     <button class="next" type="button" aria-label="Next photo">→</button>
   </dialog>`
       : ""
-  }
+  }`;
+}
+
+export function renderPhotoPage(photo, { style, gallery }, fragment) {
+  const src = escapeHtml(photo.variants.at(-1).url);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  ${faviconLink}
+  <link rel="canonical" href="https://mehow.io${base}/${photo.id}">
+  <meta property="og:image" content="${src}">
+  <link rel="stylesheet" href="${base}/${style}">
+  <link rel="preload" as="fetch" crossorigin href="${base}/${fragment}">
+  <script type="module" src="${base}/${gallery}"></script>
+</head>
+<body>
+  <a class="photo-entry" data-gallery="${base}/${fragment}" href="${base}/">
+    <img src="${src}" alt="${escapeHtml(photo.alt || title)}" fetchpriority="high">
+  </a>
 </body>
 </html>
 `;

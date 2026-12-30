@@ -23,6 +23,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   const title = document.title;
   const favicon = document.head.querySelector('link[rel="icon"]');
   const photos = new Map(tiles.map((tile) => [tile.dataset.photo, tile]));
+  const home = new URL(".", import.meta.url);
   const members = new Map(
     links.map((link) => [
       link,
@@ -68,9 +69,9 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
 
   function update({ resetScroll = false } = {}) {
     const url = new URL(location.href);
-    const photo = url.searchParams.get("photo");
-    const tile = photos.get(photo);
-    if (!tile && photo !== null) url.searchParams.delete("photo");
+    const id = url.pathname.slice(home.pathname.length).replace(/\/$/, "");
+    const tile = photos.get(id);
+    if (tile) url.href = tile.href;
 
     // Keep the filter in this tab's history, out of shared photo URLs.
     const slug = tile ? history.state?.theme : url.searchParams.get("theme");
@@ -93,14 +94,10 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   }
 
   function selectPhoto(tile) {
-    const url = new URL(location.href);
     if (!tile && history.state?.fromGallery) return history.back();
-    const opening = tile && !url.searchParams.has("photo");
-    if (tile) url.searchParams.set("photo", tile.dataset.photo);
-    else url.searchParams.delete("photo");
-    if (opening) {
+    const url = tile ? tile.href : home.href;
+    if (tile && location.pathname === home.pathname) {
       const theme = activeTheme?.dataset.theme;
-      url.searchParams.delete("theme");
       history.pushState({ fromGallery: true, theme }, "", url);
     } else history.replaceState(history.state, "", url);
     refreshFavicon();
