@@ -27,11 +27,14 @@ function renderTile(photo, index, total) {
   const { variants } = photo;
   const { url, width, height } = variants.at(-1);
   const src = escapeHtml(url);
+  const verse = photo.verse?.trim()
+    ? ` data-verse="${escapeHtml(photo.verse)}"`
+    : "";
   const alt = photo.alt || `Photo ${index + 1} of ${total}`;
   const srcset = variants
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
-  return `<a class="tile" data-photo="${escapeHtml(photo.id)}" href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
+  return `<a class="tile" data-photo="${escapeHtml(photo.id)}"${verse} href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
       <img src="${src}" srcset="${escapeHtml(srcset)}"
         sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
         alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
@@ -47,8 +50,8 @@ function renderLinks(items) {
     .join("\n");
 }
 
-function renderThemes(themes) {
-  if (!themes.length) return "";
+function renderThemes(themes, hasVerse) {
+  if (!themes.length && !hasVerse) return "";
   const groups = Map.groupBy(themes, (theme) => theme.group);
   const panels = [];
   let rail;
@@ -75,6 +78,7 @@ function renderThemes(themes) {
  <a class="all" href="${base}/" aria-current="page">All photos</a>
  <div class="theme-rail">${rail}</div>
  ${panels.join("\n")}
+ ${hasVerse ? '<button class="verse-entry" title="Before You See" aria-label="Before You See" aria-haspopup="dialog"></button>' : ""}
  </nav>`;
 }
 
@@ -107,12 +111,25 @@ ${body}
 `;
 }
 
-export function renderGallery({ photos, themes }) {
+function renderReader() {
+  return `<dialog class="reader" aria-label="Before You See" closedby="none">
+    <button class="turn" autofocus aria-describedby="reading"></button>
+    <span id="reading" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
+    <button class="leave" aria-label="Close">${close}</button>
+    <nav aria-label="Poems">
+      <button aria-label="Previous poem">${previous}</button>
+      <span></span>
+      <button aria-label="Next poem">${next}</button>
+    </nav>
+  </dialog>`;
+}
+
+export function renderGallery({ photos, themes }, hasVerse) {
   const tiles = photos
     .map((photo, i) => renderTile(photo, i, photos.length))
     .join("\n");
 
-  return `  ${renderThemes(themes)}
+  return `  ${renderThemes(themes, hasVerse)}
   <main class="frame">
     <h1 class="visually-hidden">${title}</h1>
     ${tiles ? `<div class="gallery">${tiles}</div>` : '<p class="empty">No photos yet.</p>'}
@@ -127,7 +144,8 @@ export function renderGallery({ photos, themes }) {
     <button class="close" type="button" aria-label="Close viewer" autofocus>${close}</button>
     <button class="previous" type="button" aria-label="Previous photo">${previous}</button>
     <button class="next" type="button" aria-label="Next photo">${next}</button>
-  </dialog>`
+  </dialog>
+  ${hasVerse ? renderReader() : ""}`
       : ""
   }`;
 }

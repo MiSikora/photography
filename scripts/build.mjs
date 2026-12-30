@@ -51,10 +51,22 @@ async function imageUrl(key, localMedia, staging) {
   return `${base}/media/${key}`;
 }
 
-async function writeAssets(staging) {
+async function readerStyles(staging) {
+  const fonts = "node_modules/@fontsource/source-serif-4";
+  await copyFile(join(fonts, "LICENSE"), join(staging, "font-LICENSE.txt"));
+  let css = await readFile("public/reader.css", "utf8");
+  for (const subset of ["latin", "latin-ext"]) {
+    const file = `source-serif-4-${subset}-400-italic.woff2`;
+    const data = await readFile(join(fonts, "files", file), "base64");
+    css = css.replace(`./${subset}.woff2`, `data:font/woff2;base64,${data}`);
+  }
+  return css;
+}
+
+async function writeAssets(staging, hasVerse) {
   async function asset(file, imports = []) {
     let text = await readFile(join("public", file), "utf8");
-    // Keep the original URL available to previously cached HTML.
+    if (file === "style.css" && hasVerse) text += await readerStyles(staging);
     await writeFile(join(staging, file), text);
     for (const [source, target] of imports) {
       text = text.replaceAll(`"./${source}"`, `"./${target}"`);
@@ -71,16 +83,18 @@ async function writeAssets(staging) {
   const layout = await asset("layout.js");
   const navigation = await asset("navigation.js");
   const glow = await asset("glow.js");
+  const reader = await asset("reader.js", [["glow.js", glow]]);
   const gallery = await asset("gallery.js", [
     ["glow.js", glow],
+    ["reader.js", reader],
     ["layout.js", layout],
     ["navigation.js", navigation],
   ]);
-  return { style, layout, gallery };
+  return { style, layout, gallery, hasVerse };
 }
 
 async function writePages(staging, photos, themes, assets) {
-  const markup = renderGallery({ photos, themes });
+  const markup = renderGallery({ photos, themes }, assets.hasVerse);
   await writeFile(join(staging, "index.html"), renderPage(markup, assets));
   const fragment = `gallery.${hash("sha256", markup).slice(0, 16)}.html`;
   await writeFile(join(staging, fragment), markup);
@@ -124,7 +138,10 @@ export async function build({
   const output = preview ? previewDirectory : "dist";
   const staging = await mkdtemp(".site-");
   try {
-    const assets = await writeAssets(staging);
+    const assets = await writeAssets(
+      staging,
+      photos.some((photo) => photo.verse?.trim()),
+    );
 
     for (const photo of photos) {
       for (const variant of photo.variants) {

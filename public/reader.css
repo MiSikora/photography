@@ -1,0 +1,174 @@
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  src: url(./latin.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: italic;
+  src: url(./latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+.themes .verse-entry {
+  justify-self: end;
+  margin: 0 10px 0 4px;
+  color: var(--muted);
+}
+.themes .verse-entry::after {
+  display: none;
+}
+.verse-entry svg {
+  pointer-events: none;
+}
+.themes .verse-entry:focus-visible,
+.themes .verse-entry:hover {
+  color: var(--accent);
+  text-decoration: none;
+  outline: none;
+}
+:root:has(.reader[open]) {
+  overflow: hidden;
+}
+.reader {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border: none;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  background: #141414;
+  color: #faf8f3;
+  --foot: env(safe-area-inset-bottom);
+}
+.reader::backdrop {
+  background: transparent;
+}
+
+.reader .turn,
+.page,
+.print,
+.leaf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+.reader .turn:focus-visible {
+  outline: none;
+}
+.themes .verse-entry:focus-visible svg {
+  stroke-width: 2.2;
+}
+.print,
+.leaf {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 62px 5vw calc(68px + var(--foot));
+}
+.print {
+  opacity: 0;
+}
+.print img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.leaf {
+  background: radial-gradient(ellipse, #0c0c0c85, transparent);
+  font:
+    italic clamp(26px, 3.8vw, 60px)/1.28 "Source Serif 4",
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  white-space: pre-wrap;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.leaf span {
+  font:
+    1rem system-ui,
+    sans-serif;
+}
+.revealed .leaf {
+  opacity: 0;
+}
+.revealed .print {
+  opacity: 1;
+}
+.reader .leave,
+.reader nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.reader .leave {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+.reader nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--foot) + 10px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font:
+    italic 16px "Source Serif 4",
+    Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+.reader nav button:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+@media (max-height: 500px) {
+  .leaf {
+    font-size: 21px;
+  }
+  .leaf,
+  .print {
+    padding-block: 26px 56px;
+  }
+  .reader nav {
+    gap: 0;
+    bottom: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: ink 730ms 170ms cubic-bezier(0.22, 0.62, 0.3, 1) backwards;
+  }
+  @keyframes ink {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+    }
+  }
+  .leaf {
+    transition:
+      opacity 400ms,
+      filter 560ms;
+  }
+  .print {
+    transition:
+      opacity 910ms,
+      filter 1020ms;
+  }
+  .page:not(.revealed) .print,
+  .revealed .leaf {
+    filter: blur(12px);
+  }
+}

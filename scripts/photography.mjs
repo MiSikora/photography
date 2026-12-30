@@ -14,7 +14,7 @@ import { publish } from "./publish.mjs";
 const usage = `Usage:
   photo add [path]              Upload a JPEG or the JPEGs in a folder to R2
   photo add path --dry-run      Preview uploads and catalog changes
-  photo edit                    Open Photography to edit stars and alt text
+  photo edit                    Open Photography to edit stars, alt text and verses
   photo remove [id]             Remove a photo from the gallery
   photo publish [--dry-run]     Build, commit metadata and push trunk
 

@@ -30,6 +30,14 @@ if (gallery) {
   }).observe(gallery);
 }
 
+if (document.querySelector(".reader")) {
+  const { setupReader } = await import("./reader.js");
+  setupReader(
+    allTiles.filter((tile) => tile.hasAttribute("data-verse")),
+    motion,
+  );
+}
+
 function showTheme(tiles, resetScroll) {
   if (!gallery) return;
 

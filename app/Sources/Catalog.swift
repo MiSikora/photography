@@ -7,13 +7,15 @@ struct Photo: Identifiable, Hashable, Sendable {
     let addedAt: Date?
     let widths: [Int]
     let savedFeatured: Bool
-    let savedAlt: String
+    let savedAlt, savedVerse: String
     fileprivate(set) var featured: Bool
-    fileprivate(set) var alt: String
+    fileprivate(set) var alt, verse: String
 
     var missingAlt: Bool { alt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var altEdited: Bool { alt != savedAlt && !(savedAlt.isEmpty && missingAlt) }
-    var edited: Bool { featured != savedFeatured || altEdited }
+    var missingVerse: Bool { verse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    var verseEdited: Bool { verse != savedVerse && !(savedVerse.isEmpty && missingVerse) }
+    var edited: Bool { featured != savedFeatured || altEdited || verseEdited }
 
     private struct Record: Decodable {
         struct Variant: Decodable {
@@ -21,7 +23,7 @@ struct Photo: Identifiable, Hashable, Sendable {
         }
 
         let id, revision: String
-        let addedAt, alt: String?
+        let addedAt, alt, verse: String?
         let featured: Bool?
         let topics: [String]
         let hierarchicalSubject: [String]?
@@ -64,25 +66,32 @@ struct Photo: Identifiable, Hashable, Sendable {
         featured = savedFeatured
         savedAlt = record.alt ?? ""
         alt = savedAlt
+        savedVerse = record.verse ?? ""
+        verse = savedVerse
     }
 
     fileprivate static func read(_ file: URL, applying draft: Photo? = nil) throws -> Photo {
         do {
             let data = try Data(contentsOf: file)
             guard var json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  !["featured", "alt", "addedAt", "hierarchicalSubject"].contains(where: { json[$0] is NSNull })
+                  !["featured", "alt", "verse", "addedAt", "hierarchicalSubject"].contains(where: { json[$0] is NSNull })
             else { throw CocoaError(.fileReadCorruptFile) }
             let latest = try Photo(data, file: file)
             guard let draft else { return latest }
             let changeStar = draft.featured != draft.savedFeatured && draft.featured != latest.featured
             let newAlt = draft.missingAlt ? nil : draft.alt
             let changeAlt = draft.altEdited && (json["alt"] as? String) != newAlt
-            guard changeStar || changeAlt else { return latest }
+            let newVerse = draft.missingVerse ? nil : draft.verse
+            let changeVerse = draft.verseEdited && (json["verse"] as? String) != newVerse
+            guard changeStar || changeAlt || changeVerse else { return latest }
             if changeStar {
                 json["featured"] = draft.featured
             }
             if changeAlt {
                 json["alt"] = newAlt
+            }
+            if changeVerse {
+                json["verse"] = newVerse
             }
             let encoded = try JSONSerialization.data(
                 withJSONObject: json, options: [.prettyPrinted, .withoutEscapingSlashes, .sortedKeys]
@@ -110,8 +119,12 @@ private struct CatalogError: LocalizedError {
 
 @MainActor @Observable
 final class Catalog {
-    enum Tab { case all, featured }
-    enum Filter { case missingAlt, edited }
+    enum Tab: String, CaseIterable {
+        case all = "All photos"
+        case featured = "Featured"
+        case verses = "Before You See"
+    }
+    enum Filter { case missingAlt, edited, withVerse, withoutVerse }
 
     let root: URL
     private(set) var photos: [Photo] = []
@@ -162,7 +175,7 @@ final class Catalog {
     }
 
     private func rebuildVisit() {
-        visit = Set(photos.filter { tab == .all || $0.featured }.map(\.id))
+        visit = Set(photos.filter { tab != .featured || $0.featured }.map(\.id))
         apply(filter)
     }
 
@@ -173,6 +186,8 @@ final class Catalog {
             switch filter {
             case .missingAlt: return photo.missingAlt
             case .edited: return photo.edited
+            case .withVerse: return !photo.missingVerse
+            case .withoutVerse: return photo.missingVerse
             case nil: return true
             }
         }.map(\.id))
@@ -187,9 +202,13 @@ final class Catalog {
         photos[index].featured.toggle()
     }
 
-    func setAlt(_ text: String, for id: String) {
+    func setText(_ text: String, for id: String, verse: Bool) {
         guard let index = photos.firstIndex(where: { $0.id == id }) else { return }
-        photos[index].alt = text
+        if verse {
+            photos[index].verse = text
+        } else {
+            photos[index].alt = text
+        }
     }
 
     func sync() throws {

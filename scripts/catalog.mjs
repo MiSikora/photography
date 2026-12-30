@@ -54,6 +54,8 @@ async function readPhoto(directory, file) {
     throw new Error(`Invalid featured flag in ${path}`);
   if (photo.alt !== undefined && typeof photo.alt !== "string")
     throw new Error(`Invalid alt text in ${path}`);
+  if (photo.verse !== undefined && typeof photo.verse !== "string")
+    throw new Error(`Invalid verse in ${path}`);
   for (const field of ["topics", "hierarchicalSubject"]) {
     const values = photo[field];
     if (field === "hierarchicalSubject" && values === undefined) continue;

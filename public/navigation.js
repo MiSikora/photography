@@ -14,7 +14,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   const all = bar?.querySelector(".all");
   const links = [...document.querySelectorAll("[data-theme]")];
   const groups = Array.from(
-    document.querySelectorAll(".themes button"),
+    document.querySelectorAll(".theme-rail button"),
     (button) => ({
       button,
       panel: document.getElementById(button.getAttribute("aria-controls")),
@@ -120,7 +120,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   new ResizeObserver(fadeEdges).observe(rail);
 
   bar.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
+    const button = event.target.closest("button[aria-controls]");
     if (button) {
       expand(button.getAttribute("aria-expanded") === "true" ? null : button);
       return;
@@ -137,7 +137,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   });
 
   bar.addEventListener("keydown", (event) => {
-    const button = event.target.closest("button");
+    const button = event.target.closest("button[aria-controls]");
     if (button && event.key === "ArrowDown") {
       event.preventDefault();
       expand(button);

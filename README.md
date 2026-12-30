@@ -28,11 +28,13 @@ For R2 access, set `PHOTOGRAPHY_R2_ENDPOINT`, `PHOTOGRAPHY_R2_ACCESS_KEY_ID`, an
 | Command             | Action                                                                             |
 | ------------------- | ---------------------------------------------------------------------------------- |
 | `photo add <path>`  | Import a JPEG or folder. Upload originals privately and public copies immediately. |
-| `photo edit`        | Edit stars and alt text. **Review & Sync** saves locally.                          |
+| `photo edit`        | Edit stars, alt text and verses. **Review & Sync** saves locally.                  |
 | `photo remove [id]` | Remove a photo from the gallery. Public copies remain accessible.                  |
 | `photo publish`     | Publish the gallery and all photo keywords.                                        |
 
-Repeat imports preserve stars and alt text. Use `--dry-run` with `add` or `publish` to preview changes.
+In **Before You See**, filter photos by **With verse** or **Without verse**. Write a short Polish text in **Verse**. Sync saves it in the photo’s optional `verse` field and preserves line breaks. Clear the field to remove the photo from the reader. The eye appears in the gallery when at least one photo has a verse.
+
+Repeat imports preserve stars, alt text and verses. Use `--dry-run` with `add` or `publish` to preview changes.
 
 ## Licenses
 

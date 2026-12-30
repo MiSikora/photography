@@ -2,10 +2,12 @@ import SwiftUI
 
 struct Editor: View {
     let catalog: Catalog
-    private enum Focus { case grid, alt }
+    private enum Focus { case grid, text }
     @FocusState private var focus: Focus?
     @ViewState private var reviewing = false
     @ViewState private var failure: String?
+
+    private var verses: Bool { catalog.tab == .verses }
 
     var body: some View {
         let photos = catalog.visible
@@ -27,9 +29,14 @@ struct Editor: View {
             }
             Divider()
             HStack {
-                Text("\(stars) starred · \(photos.count - stars) unstarred · \(photos.count(where: \.missingAlt)) missing alt")
+                if verses {
+                    let missing = photos.count(where: \.missingVerse)
+                    Text("\(photos.count - missing) with verse · \(missing) without verse")
+                } else {
+                    Text("\(stars) starred · \(photos.count - stars) unstarred · \(photos.count(where: \.missingAlt)) missing alt")
+                }
                 Spacer()
-                Text(focus == .alt ? "Esc returns to grid · ⌘ Return advances" : "Arrows move · F toggles featured · E edits alt text")
+                Text(focus == .text ? "Esc returns to grid · ⌘ Return advances" : "Arrows move · F toggles featured · E edits text")
                     .foregroundStyle(.secondary)
             }
             .font(.callout)
@@ -55,8 +62,8 @@ struct Editor: View {
 
     private var header: some View {
         HStack {
-            ForEach([Catalog.Tab.all, .featured], id: \.self) { tab in
-                Button(tab == .all ? "All photos" : "Featured") {
+            ForEach(Catalog.Tab.allCases, id: \.self) { tab in
+                Button(tab.rawValue) {
                     catalog.enter(tab)
                     focus = .grid
                 }
@@ -65,13 +72,20 @@ struct Editor: View {
             }
             Menu {
                 Button("No filter") { apply(nil) }
-                Button("Missing alt") { apply(.missingAlt) }
+                if verses {
+                    Button("With verse") { apply(.withVerse) }
+                    Button("Without verse") { apply(.withoutVerse) }
+                } else {
+                    Button("Missing alt") { apply(.missingAlt) }
+                }
                 Button("Edited") { apply(.edited) }
             } label: {
                 switch catalog.filter {
                 case nil: Text("No filter")
                 case .missingAlt: Text("Missing alt")
                 case .edited: Text("Edited")
+                case .withVerse: Text("With verse")
+                case .withoutVerse: Text("Without verse")
                 }
             }
             .fixedSize()
@@ -125,7 +139,7 @@ struct Editor: View {
                     return .handled
                 }
                 .onKeyPress("e") {
-                    focus = .alt
+                    focus = .text
                     return .handled
                 }
                 .onChange(of: catalog.selection, initial: true, revealSelection)
@@ -170,7 +184,11 @@ struct Editor: View {
                     Image(systemName: "circle.fill").font(.system(size: 7))
                         .foregroundStyle(Color.accentColor).accessibilityLabel("Edited")
                 }
-                Text(photo.missingAlt ? "Missing alt" : "ALT").foregroundStyle(.secondary)
+                if verses {
+                    Text(photo.missingVerse ? "No verse" : "Verse").foregroundStyle(.secondary)
+                } else {
+                    Text(photo.missingAlt ? "Missing alt" : "ALT").foregroundStyle(.secondary)
+                }
             }
             .font(.caption)
         }
@@ -213,19 +231,22 @@ struct Editor: View {
             Text(photo.id).font(.headline).textSelection(.enabled).lineLimit(2)
             Text(photo.addedAt.map { "Added " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "Date unknown")
                 .foregroundStyle(.secondary)
-            Text("Alt text").font(.headline)
+            let editingVerse = verses
+            let label = editingVerse ? "Verse (optional)" : "Alt text"
+            Text(label).font(.headline)
             TextEditor(text: Binding(
-                get: { catalog.selected?.alt ?? "" },
-                set: { catalog.setAlt($0, for: photo.id) }
+                get: { editingVerse ? catalog.selected?.verse ?? "" : catalog.selected?.alt ?? "" },
+                set: { catalog.setText($0, for: photo.id, verse: editingVerse) }
             ))
-            .accessibilityLabel("Alt text")
-            .focused($focus, equals: .alt)
+            .accessibilityLabel(label)
+            .id(catalog.tab)
+            .focused($focus, equals: .text)
             .onExitCommand { focus = .grid }
             .frame(height: 110)
             .border(.quaternary)
-            Button("Next description") {
+            Button(verses ? "Next photo" : "Next description") {
                 move(1)
-                focus = .alt
+                focus = .text
             }
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(photo.id == catalog.visible.last?.id)
