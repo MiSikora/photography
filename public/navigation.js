@@ -142,6 +142,8 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     const url = tile ? tile.href : home.href;
     if (tile && location.pathname === home.pathname) {
       const theme = activeTheme?.dataset.theme;
+      // Keep the gallery at the last photo when Back closes the viewer.
+      history.scrollRestoration = "manual";
       history.pushState({ fromGallery: true, theme }, "", url);
     } else history.replaceState(history.state, "", url);
     refreshFavicon();

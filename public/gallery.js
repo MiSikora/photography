@@ -98,6 +98,16 @@ function layoutGallery() {
   }
   gallery.style.height = `${layout.height}px`;
   gallery.classList.add("mosaic");
+  const selected = gallery.querySelector(".viewing");
+  if (selected) revealTile(selected);
+}
+
+function revealTile(tile) {
+  const { top, bottom } = tile.getBoundingClientRect();
+  const margin = parseFloat(getComputedStyle(tile).scrollMarginTop);
+  if (top < margin && bottom > innerHeight) return;
+  const delta = top < margin ? top - margin : Math.max(0, bottom - innerHeight);
+  if (delta) window.scrollBy({ top: delta, behavior: "instant" });
 }
 
 function setupPhotoLoading(dialog) {
@@ -205,10 +215,6 @@ function setupViewer() {
   let scene;
   let pending;
 
-  function revealTile(tile) {
-    tile.scrollIntoView({ block: "nearest", behavior: "instant" });
-  }
-
   async function zoom(tile, opening) {
     if (!motion.matches) return;
     const from = tile.getBoundingClientRect();
@@ -281,7 +287,10 @@ function setupViewer() {
         if (current !== last) last.classList.remove("viewing");
         return;
       }
+      history.scrollRestoration = "auto";
       revealTile(last);
+      document.documentElement.classList.remove("gallery-hidden");
+      document.documentElement.style.removeProperty("--viewer-glow");
       if (scene.classList.contains("reading")) {
         last.classList.remove("viewing");
         if (motion.matches) {
@@ -342,13 +351,19 @@ function setupViewer() {
       incoming.style.visibility = "";
     }
     scene = incoming;
-    if (!opening) revealTile(tile);
+    if (!opening || skipInitialZoom) revealTile(tile);
     showPoem(reading);
     if (opening) {
       if (skipInitialZoom) skipInitialZoom = false;
       else if (!reading) await zoom(tile, true);
-      return;
+      if (!current) return;
     }
+    const root = document.documentElement;
+    root.classList.add("gallery-hidden");
+    const layer = incoming.querySelector(".glow img");
+    if (layer) root.style.setProperty("--viewer-glow", `url("${layer.src}")`);
+    else root.style.removeProperty("--viewer-glow");
+    if (opening) return;
     if (outgoing.contains(document.activeElement))
       close.focus({ preventScroll: true });
     if (!motion.matches) {

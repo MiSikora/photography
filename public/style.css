@@ -317,6 +317,22 @@ button:focus-visible > svg {
   overflow: hidden;
 }
 
+/* During rotation the viewport can grow before the dialog repaints. */
+:root.gallery-hidden {
+  background: #141414;
+}
+
+.gallery-hidden::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--viewer-glow, none) center / 100% 100%;
+}
+
+.gallery-hidden :is(.frame, .themes) {
+  visibility: hidden;
+}
+
 .viewer {
   position: fixed;
   inset: 0;
