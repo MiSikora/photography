@@ -27,6 +27,10 @@ export function mediaKey(photo, variant) {
   return `${photo.id}/${photo.revision}/${variant.width}.jpg`;
 }
 
+export function glowKey(photo) {
+  return `${photo.id}/${photo.revision}/glow-v1.webp`;
+}
+
 async function readPhoto(directory, file) {
   const path = join(directory, file);
   const photo = JSON.parse(await readFile(path, "utf8"));

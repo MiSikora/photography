@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { base, mediaOrigin } from "./config.mjs";
-import { cache, mediaKey, readCatalog } from "./catalog.mjs";
+import { cache, glowKey, mediaKey, readCatalog } from "./catalog.mjs";
 import { readThemeMap, selectGallery } from "./themes.mjs";
 import {
   faviconLink,
@@ -154,6 +154,8 @@ export async function build({
     );
 
     for (const photo of photos) {
+      if (localMedia !== "demo/media")
+        photo.glowUrl = await imageUrl(glowKey(photo), localMedia, staging);
       for (const variant of photo.variants) {
         variant.url = await imageUrl(
           mediaKey(photo, variant),

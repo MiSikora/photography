@@ -32,6 +32,7 @@ function renderTile(photo, index, total) {
   const { variants } = photo;
   const { url, width, height } = variants.at(-1);
   const src = escapeHtml(url);
+  const glow = photo.glowUrl ? ` data-glow="${escapeHtml(photo.glowUrl)}"` : "";
   const verse = photo.verse?.trim()
     ? ` data-verse="${escapeHtml(photo.verse)}"`
     : "";
@@ -39,7 +40,7 @@ function renderTile(photo, index, total) {
   const srcset = variants
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
-  return `<a class="tile" data-photo="${escapeHtml(photo.id)}"${verse} href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
+  return `<a class="tile" data-photo="${escapeHtml(photo.id)}"${verse}${glow} href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
       <img src="${src}" srcset="${escapeHtml(srcset)}"
         sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
         alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">

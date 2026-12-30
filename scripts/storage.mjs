@@ -7,7 +7,8 @@ import {
   HeadObjectCommand,
 } from "@aws-sdk/client-s3";
 import { archive, gallery } from "./config.mjs";
-import { cache, mediaKey } from "./catalog.mjs";
+import { cache, glowKey, mediaKey } from "./catalog.mjs";
+import { generateGlow } from "./glow.mjs";
 
 function required(name) {
   const value = process.env[name]?.trim();
@@ -73,49 +74,64 @@ async function objectExists(target) {
   }
 }
 
-export async function archiveOriginal(id, digest, path, dryRun) {
-  const target = { Bucket: archive, Key: `${id}/${digest}.jpg` };
-  if (await objectExists(target)) return false;
-  if (dryRun) return true;
+async function putIfMissing(object) {
   try {
-    await r2().send(
-      new PutObjectCommand({
-        ...target,
-        CacheControl: "private, no-store",
-        Body: await readFile(path),
-        ContentType: "image/jpeg",
-        IfNoneMatch: "*",
-      }),
-    );
+    await r2().send(new PutObjectCommand({ ...object, IfNoneMatch: "*" }));
+    return true;
   } catch (error) {
     if (error.$metadata?.httpStatusCode === 412) return false;
     throw error;
   }
-  console.log(`Archived original in r2://${archive}/${target.Key}`);
-  return true;
 }
 
-async function uploadMissingVariant(key, dryRun) {
+export async function archiveOriginal(id, digest, path, dryRun) {
+  const target = { Bucket: archive, Key: `${id}/${digest}.jpg` };
+  if (await objectExists(target)) return false;
+  if (dryRun) return true;
+  const archived = await putIfMissing({
+    ...target,
+    CacheControl: "private, no-store",
+    Body: await readFile(path),
+    ContentType: "image/jpeg",
+  });
+  if (archived)
+    console.log(`Archived original in r2://${archive}/${target.Key}`);
+  return archived;
+}
+
+async function readVariant(photo, key, dryRun) {
+  const path = join(cache, key);
+  try {
+    return await readFile(path);
+  } catch (error) {
+    if (error.code !== "ENOENT" || key !== glowKey(photo)) throw error;
+  }
+  const source = join(cache, mediaKey(photo, photo.variants.at(-1)));
+  if (dryRun) return readFile(source);
+  await generateGlow(source, path);
+  return readFile(path);
+}
+
+async function uploadMissingVariant(photo, key, dryRun) {
   const target = { Bucket: gallery, Key: key };
   if (await objectExists(target)) return;
   if (dryRun) return key;
-  await r2().send(
-    new PutObjectCommand({
-      ...target,
-      Body: await readFile(join(cache, key)),
-      ContentType: "image/jpeg",
-      CacheControl: "public,max-age=31536000,immutable",
-    }),
-  );
+  const uploaded = await putIfMissing({
+    ...target,
+    Body: await readVariant(photo, key, false),
+    ContentType: key === glowKey(photo) ? "image/webp" : "image/jpeg",
+    CacheControl: "public,max-age=31536000,immutable",
+  });
+  if (!uploaded) return;
   console.log(`Uploaded ${key}`);
   return key;
 }
 
 export async function syncVariants(photo, dryRun) {
+  const keys = photo.variants.map((variant) => mediaKey(photo, variant));
+  keys.push(glowKey(photo));
   const uploaded = await Promise.all(
-    photo.variants.map((variant) =>
-      uploadMissingVariant(mediaKey(photo, variant), dryRun),
-    ),
+    keys.map((key) => uploadMissingVariant(photo, key, dryRun)),
   );
   return uploaded.filter(Boolean);
 }
@@ -125,7 +141,7 @@ export async function syncPhotos(photos, { dryRun = false } = {}) {
     const missing = await syncVariants(photo, dryRun);
     if (dryRun) {
       for (const key of missing) {
-        await readFile(join(cache, key));
+        await readVariant(photo, key, dryRun);
         console.log(`Would upload ${key}`);
       }
     }

@@ -366,6 +366,12 @@ button:focus-visible > svg {
   z-index: -1;
 }
 
+.glow img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .glow canvas {
   position: absolute;
   inset: -12%;

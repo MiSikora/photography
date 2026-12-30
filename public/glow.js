@@ -1,7 +1,29 @@
-export function glow(image) {
+export function loadGlow(tile) {
+  const url = tile.dataset.glow;
+  if (!url || !matchMedia("(pointer: coarse)").matches) return;
+  const layer = new Image();
+  layer.alt = "";
+  layer.fetchPriority = "low";
+  layer.src = url;
+  return layer;
+}
+
+export function glow(image, layer) {
   const background = document.createElement("div");
   background.className = "glow";
-  if (!image.naturalWidth) return background;
+  if (layer && (!layer.complete || layer.naturalWidth)) {
+    if (layer.isConnected) layer = layer.cloneNode();
+    layer.onerror = () => {
+      layer.remove();
+      drawCorners(background, image);
+    };
+    background.append(layer);
+  } else drawCorners(background, image);
+  return background;
+}
+
+function drawCorners(background, image) {
+  if (!image.naturalWidth) return;
   const width = image.naturalWidth / 4;
   const height = image.naturalHeight / 4;
   for (const x of [0, 1]) {
@@ -25,5 +47,4 @@ export function glow(image) {
       background.append(corner);
     }
   }
-  return background;
 }

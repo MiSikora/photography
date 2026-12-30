@@ -56,7 +56,8 @@ export function paint(image, size) {
   return canvas;
 }
 
-export function glow(image) {
+export function glow(image, imported) {
+  if (variant === "production") return cornerMasks(image, imported);
   if (variant === "original" || variant === "current" || !image.naturalWidth)
     return cornerMasks(image);
   const background = document.createElement("div");

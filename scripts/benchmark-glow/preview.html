@@ -145,7 +145,8 @@
     );
     const options = [
       ["original", "Original blur"],
-      ["current", "Current mobile"],
+      ["current", "Mobile gradients"],
+      ["production", "Imported WebP · 96 px"],
       ["canvas", "Canvas · 96 px"],
       ["48", "WebP · 48 px"],
       ["96", "WebP · 96 px"],
@@ -188,7 +189,7 @@
     figures.forEach((figure, i) => {
       const select = figure.querySelector("select");
       for (const [id, title] of options) select.add(new Option(title, id));
-      select.value = i ? "96" : "canvas";
+      select.value = i ? "production" : "current";
       select.onchange = () => display(figure);
     });
     document.querySelector("#prev").onclick = () => move(-1);

@@ -1,5 +1,5 @@
 import { createEye } from "./eye.js";
-import { glow } from "./glow.js";
+import { glow, loadGlow } from "./glow.js";
 import { setupSwipe } from "./navigation.js";
 
 const orderKey = "photography.beforeYouSee.order";
@@ -148,6 +148,7 @@ export function setupReader(entries, motion) {
     const thumbnail = tile.querySelector("img");
     const image = new Image();
     image.src = thumbnail.src;
+    const layer = loadGlow(tile);
     image.alt = thumbnail.alt;
     const target = page;
     turn.setAttribute("aria-busy", "true");
@@ -176,7 +177,7 @@ export function setupReader(entries, motion) {
     if (target !== page) return;
     target.querySelector(".print").append(image);
     const old = reader.querySelectorAll(".glow");
-    const background = glow(image);
+    const background = glow(image, layer);
     reader.insertBefore(background, turn);
     const clear = () => old.forEach((node) => node.remove());
     if (motion.matches)

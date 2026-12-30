@@ -1,5 +1,5 @@
 import { createEye } from "./eye.js";
-import { glow } from "./glow.js";
+import { glow, loadGlow } from "./glow.js";
 import { layoutPhotos } from "./layout.js";
 import { setupNavigation, isPlainClick, setupSwipe } from "./navigation.js";
 
@@ -106,16 +106,17 @@ function setupPhotoLoading(dialog) {
 
   function loadPhoto(tile, priority) {
     const cached = preloaded.get(tile);
-    if (cached && (!cached.complete || cached.naturalWidth)) {
-      cached.fetchPriority = priority;
+    if (cached && (!cached.photo.complete || cached.photo.naturalWidth)) {
+      cached.photo.fetchPriority = priority;
       return cached;
     }
 
     const photo = new Image();
     photo.fetchPriority = priority;
     photo.src = tile.querySelector("img").src;
-    preloaded.set(tile, photo);
-    return photo;
+    const images = { photo, layer: loadGlow(tile) };
+    preloaded.set(tile, images);
+    return images;
   }
 
   function anticipateClick(tile) {
@@ -150,7 +151,7 @@ function setupPhotoLoading(dialog) {
     }
 
     const thumbnail = tile.querySelector("img");
-    const loaded = loadPhoto(tile, "high");
+    const { photo: loaded, layer } = loadPhoto(tile, "high");
     const photo = loaded.isConnected ? loaded.cloneNode() : loaded;
     photo.alt = thumbnail.alt;
 
@@ -168,7 +169,7 @@ function setupPhotoLoading(dialog) {
       visible.src = thumbnail.currentSrc;
     }
     scene.querySelector(".picture").append(visible);
-    const background = glow(thumbnail);
+    const background = glow(thumbnail.naturalWidth ? thumbnail : photo, layer);
     scene.prepend(background);
 
     try {

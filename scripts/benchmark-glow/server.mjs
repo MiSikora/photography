@@ -15,6 +15,7 @@ const types = {
   ".js": "text/javascript",
   ".svg": "image/svg+xml",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
 };
 const here = (name) => readFile(new URL(name, import.meta.url), "utf8");
 
@@ -57,6 +58,10 @@ export async function serve(port) {
           body =
             body
               .toString()
+              .replace(
+                'matchMedia("(pointer: coarse)").matches',
+                '(variant === "production")',
+              )
               .replace("export function glow", "function cornerMasks") +
             "\n" +
             (await here("glow.js"));
