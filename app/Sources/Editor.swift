@@ -242,7 +242,11 @@ struct Editor: View {
             .id(catalog.tab)
             .focused($focus, equals: .text)
             .onExitCommand { focus = .grid }
+            .font(.body)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 3)
             .frame(height: 110)
+            .background(Color(nsColor: .textBackgroundColor))
             .border(.quaternary)
             Button(verses ? "Next photo" : "Next description") {
                 move(1)
