@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Photo backgrounds · Compare</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1efe9;
+      color: #292b25;
+      font: 14px system-ui;
+    }
+    main {
+      width: min(1100px, 96%);
+      margin: 0 auto;
+      padding: 18px 0;
+    }
+    header,
+    nav,
+    section,
+    figure {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    header {
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font:
+        normal 28px Georgia,
+        serif;
+      margin: 0;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: #fffefa;
+      border: 1px solid #d5d3cb;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    button:hover,
+    select:hover {
+      border-color: #76796c;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #876c36;
+    }
+    figure {
+      margin: 0;
+      flex-direction: column;
+      min-width: 0;
+    }
+    section {
+      gap: clamp(10px, 3vw, 40px);
+    }
+    div {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #141414;
+      box-shadow: 0 6px 18px #37353422;
+    }
+    iframe {
+      border: none;
+      transform-origin: top left;
+      display: block;
+    }
+    p {
+      text-align: center;
+      color: #69695f;
+      font-size: 13px;
+      margin: 15px 0;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 680px) {
+      header {
+        justify-content: center;
+      }
+      nav {
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      select {
+        font-size: 12px;
+        max-width: 100%;
+        padding: 7px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      button {
+        padding: 9px;
+      }
+      section {
+        align-items: flex-start;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Photo backgrounds</h1>
+      <nav>
+        <button id="prev" aria-label="Previous photo">←</button><output></output
+        ><button id="next" aria-label="Next photo">→</button>
+        <button id="rotate">Rotate</button
+        ><button id="replay">Replay zoom</button>
+      </nav>
+    </header>
+    <section>
+      <figure>
+        <select aria-label="Left background"></select>
+        <div><iframe title="Left viewer"></iframe></div>
+      </figure>
+      <figure>
+        <select aria-label="Right background"></select>
+        <div><iframe title="Right viewer"></iframe></div>
+      </figure>
+    </section>
+    <p>
+      Choose a background above each photo. Use the top arrows to change both
+      photos together.
+    </p>
+  </main>
+  <script type="module">
+    const home = "/photography/";
+    const gallery = new DOMParser().parseFromString(
+      await (await fetch(home)).text(),
+      "text/html",
+    );
+    const paths = Array.from(gallery.querySelectorAll(".tile"), (tile) =>
+      tile.getAttribute("href"),
+    );
+    const options = [
+      ["original", "Original blur"],
+      ["current", "Current mobile"],
+      ["canvas", "Canvas · 96 px"],
+      ["48", "WebP · 48 px"],
+      ["96", "WebP · 96 px"],
+      ["192", "WebP · 192 px"],
+    ];
+    const figures = [...document.querySelectorAll("figure")];
+    let index = 0,
+      landscape = false;
+    function resize() {
+      const [w, h] = landscape ? [844, 390] : [390, 844];
+      const section = document.querySelector("section");
+      const available =
+        (section.clientWidth - parseFloat(getComputedStyle(section).gap)) / 2;
+      const scale = Math.min(
+        available / w,
+        Math.max(360, innerHeight - section.offsetTop - 112) / h,
+        1,
+      );
+      for (const figure of figures) {
+        const div = figure.querySelector("div");
+        div.style.width = w * scale + "px";
+        div.style.height = h * scale + "px";
+        const frame = figure.querySelector("iframe");
+        frame.width = w;
+        frame.height = h;
+        frame.style.transform = "scale(" + scale + ")";
+      }
+    }
+    function display(figure) {
+      const frame = figure.querySelector("iframe");
+      frame.contentWindow.location.replace(
+        paths[index] + "/?glow=" + figure.querySelector("select").value,
+      );
+    }
+    function move(step) {
+      index = (index + step + paths.length) % paths.length;
+      document.querySelector("output").value = index + 1 + " / " + paths.length;
+      figures.forEach(display);
+    }
+    figures.forEach((figure, i) => {
+      const select = figure.querySelector("select");
+      for (const [id, title] of options) select.add(new Option(title, id));
+      select.value = i ? "96" : "canvas";
+      select.onchange = () => display(figure);
+    });
+    document.querySelector("#prev").onclick = () => move(-1);
+    document.querySelector("#next").onclick = () => move(1);
+    document.querySelector("#rotate").onclick = () => {
+      landscape = !landscape;
+      resize();
+    };
+    document.querySelector("#replay").onclick = async () => {
+      const button = document.querySelector("#replay");
+      button.disabled = true;
+      const tiles = figures.map((figure) => {
+        const doc = figure.querySelector("iframe").contentDocument;
+        doc.querySelector(".viewer[open] .close")?.click();
+        return doc.querySelectorAll(".tile")[index];
+      });
+      await new Promise((r) => setTimeout(r, 620));
+      for (const tile of tiles)
+        if (tile) {
+          tile.scrollIntoView({ block: "center" });
+          tile.click();
+        }
+      button.disabled = false;
+    };
+    window.addEventListener("resize", resize);
+    resize();
+    move(0);
+  </script>
+</html>
