@@ -6,6 +6,11 @@ function planRows(ratios, width, gap, viewportHeight) {
   const limit = Math.min(540, viewportHeight * 0.8);
   const cost = (height) => Math.log(height / target) ** 2 + 0.04;
 
+  function heightLimit(start, end, previous = limit) {
+    if (width < 600 && end === start + 1) return Infinity;
+    return Math.min(limit, previous);
+  }
+
   const tails = [];
   let sum = 0;
   let widest = 0;
@@ -17,7 +22,7 @@ function planRows(ratios, width, gap, viewportHeight) {
     tails[start] = {
       sum,
       space,
-      height: Math.min(space / sum, limit, 900 / widest),
+      height: Math.min(space / sum, 900 / widest),
     };
   }
 
@@ -25,7 +30,10 @@ function planRows(ratios, width, gap, viewportHeight) {
   function finish(row) {
     const tail = tails[row.end];
     if (!tail) return;
-    const height = Math.min(tail.height, row.height);
+    const height = Math.min(
+      tail.height,
+      heightLimit(row.end, ratios.length, row.height),
+    );
     const unused = (tail.space - tail.sum * height) / width;
     const total = row.cost + cost(height) + 1.4 * unused ** 2;
     if (!winner || total < winner.cost)
@@ -44,7 +52,7 @@ function planRows(ratios, width, gap, viewportHeight) {
       widest = Math.max(widest, ratios[end - 1]);
       const height = (width - gap * (end - start - 1)) / sum;
       if (height <= 0) break;
-      if (height > limit || height * widest > 900) continue;
+      if (height > heightLimit(start, end) || height * widest > 900) continue;
       const row = { previous, end, height, cost: previous.cost + cost(height) };
       // A taller row can win by allowing a larger last row.
       finish(row);
