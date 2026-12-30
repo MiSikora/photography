@@ -1,5 +1,5 @@
 import { createEye } from "./eye.js";
-import { glow, loadGlow } from "./glow.js";
+import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
 import { setupSwipe } from "./navigation.js";
 
 const orderKey = "photography.beforeYouSee.order";
@@ -146,6 +146,7 @@ export function setupReader(entries, motion) {
     const image = new Image();
     image.src = thumbnail.src;
     const layer = loadGlow(tile);
+    setGalleryGlow(layer);
     image.alt = thumbnail.alt;
     const target = page;
     turn.setAttribute("aria-busy", "true");
@@ -185,7 +186,7 @@ export function setupReader(entries, motion) {
     if (waiting && !closing) showSide(true);
   }
 
-  function open() {
+  async function open() {
     if (reader.open) return;
     // Another tab may have revealed a photo since this gallery loaded.
     try {
@@ -193,8 +194,10 @@ export function setupReader(entries, motion) {
     } catch {}
     leave.classList.remove("hovering");
     reader.showModal();
-    if (motion.matches) reader.animate([{ opacity: 0 }, { opacity: 1 }], 620);
     load(index);
+    if (motion.matches)
+      await reader.animate([{ opacity: 0 }, { opacity: 1 }], 620).finished;
+    if (reader.open && !closing) setGalleryHidden(true);
   }
 
   function clearPage() {
@@ -208,6 +211,7 @@ export function setupReader(entries, motion) {
     if (!reader.open || closing) return;
     closing = true;
     hideHint();
+    setGalleryHidden(false);
     if (motion.matches) {
       await reader.animate(
         [{ opacity: getComputedStyle(reader).opacity }, { opacity: 0 }],

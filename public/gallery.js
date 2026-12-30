@@ -1,5 +1,5 @@
 import { createEye } from "./eye.js";
-import { glow, loadGlow } from "./glow.js";
+import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
 import { layoutPhotos } from "./layout.js";
 import { setupNavigation, isPlainClick, setupSwipe } from "./navigation.js";
 
@@ -289,8 +289,7 @@ function setupViewer() {
       }
       history.scrollRestoration = "auto";
       revealTile(last);
-      document.documentElement.classList.remove("gallery-hidden");
-      document.documentElement.style.removeProperty("--viewer-glow");
+      setGalleryHidden(false);
       if (scene.classList.contains("reading")) {
         last.classList.remove("viewing");
         if (motion.matches) {
@@ -358,11 +357,8 @@ function setupViewer() {
       else if (!reading) await zoom(tile, true);
       if (!current) return;
     }
-    const root = document.documentElement;
-    root.classList.add("gallery-hidden");
-    const layer = incoming.querySelector(".glow img");
-    if (layer) root.style.setProperty("--viewer-glow", `url("${layer.src}")`);
-    else root.style.removeProperty("--viewer-glow");
+    setGalleryGlow(incoming.querySelector(".glow img"));
+    setGalleryHidden(true);
     if (opening) return;
     if (outgoing.contains(document.activeElement))
       close.focus({ preventScroll: true });

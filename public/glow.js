@@ -8,6 +8,18 @@ export function loadGlow(tile) {
   return layer;
 }
 
+// Keep the same background behind the dialog if it repaints late on rotation.
+export function setGalleryGlow(layer) {
+  const { style } = document.documentElement;
+  if (layer) style.setProperty("--viewer-glow", `url("${layer.src}")`);
+  else style.removeProperty("--viewer-glow");
+}
+
+export function setGalleryHidden(hidden) {
+  document.documentElement.classList.toggle("gallery-hidden", hidden);
+  if (!hidden) setGalleryGlow(null);
+}
+
 export function glow(image, layer) {
   const background = document.createElement("div");
   background.className = "glow";
