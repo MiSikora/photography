@@ -1,12 +1,6 @@
 {
-  "id": "20240428-133646-dsc08034",
   "addedAt": "2026-12-29T15:10:25.796Z",
   "featured": false,
-  "topics": [
-    "Frame",
-    "B&W",
-    "Solo"
-  ],
   "hierarchicalSubject": [
     "Motifs",
     "Motifs|Frame",
@@ -15,19 +9,25 @@
     "People",
     "People|Solo"
   ],
+  "id": "20240428-133646-dsc08034",
   "revision": "a1931c0d02d38006ee20366d",
+  "topics": [
+    "Frame",
+    "B&W",
+    "Solo"
+  ],
   "variants": [
     {
-      "width": 320,
-      "height": 480
+      "height": 480,
+      "width": 320
     },
     {
-      "width": 640,
-      "height": 960
+      "height": 960,
+      "width": 640
     },
     {
-      "width": 1200,
-      "height": 1800
+      "height": 1800,
+      "width": 1200
     }
   ]
 }

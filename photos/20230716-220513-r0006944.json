@@ -1,12 +1,6 @@
 {
-  "id": "20230716-220513-r0006944",
   "addedAt": "2026-12-29T15:09:28.449Z",
   "featured": false,
-  "topics": [
-    "B&W",
-    "Space",
-    "Solo"
-  ],
   "hierarchicalSubject": [
     "Colors",
     "Colors|B&W",
@@ -15,19 +9,25 @@
     "People",
     "People|Solo"
   ],
+  "id": "20230716-220513-r0006944",
   "revision": "44267bb223a40c2fabd2b8b8",
+  "topics": [
+    "B&W",
+    "Space",
+    "Solo"
+  ],
   "variants": [
     {
-      "width": 320,
-      "height": 480
+      "height": 480,
+      "width": 320
     },
     {
-      "width": 640,
-      "height": 960
+      "height": 960,
+      "width": 640
     },
     {
-      "width": 1200,
-      "height": 1800
+      "height": 1800,
+      "width": 1200
     }
   ]
 }

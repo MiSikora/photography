@@ -1,14 +1,6 @@
 {
-  "id": "20230410-084232-dsc01601",
   "addedAt": "2026-12-29T15:09:14.941Z",
   "featured": false,
-  "topics": [
-    "B&W",
-    "Frame",
-    "Repetition",
-    "Space",
-    "Group"
-  ],
   "hierarchicalSubject": [
     "Colors",
     "Colors|B&W",
@@ -19,19 +11,27 @@
     "People",
     "People|Group"
   ],
+  "id": "20230410-084232-dsc01601",
   "revision": "234959c5d03902bef05301ad",
+  "topics": [
+    "B&W",
+    "Frame",
+    "Repetition",
+    "Space",
+    "Group"
+  ],
   "variants": [
     {
-      "width": 480,
-      "height": 160
+      "height": 160,
+      "width": 480
     },
     {
-      "width": 960,
-      "height": 320
+      "height": 320,
+      "width": 960
     },
     {
-      "width": 1800,
-      "height": 600
+      "height": 600,
+      "width": 1800
     }
   ]
 }

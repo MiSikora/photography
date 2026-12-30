@@ -1,12 +1,6 @@
 {
-  "id": "20230215-152550-dsc00274",
   "addedAt": "2026-12-29T15:09:07.331Z",
   "featured": false,
-  "topics": [
-    "Blue",
-    "Silhouette",
-    "Pair"
-  ],
   "hierarchicalSubject": [
     "Colors",
     "Colors|Blue",
@@ -15,19 +9,25 @@
     "People",
     "People|Pair"
   ],
+  "id": "20230215-152550-dsc00274",
   "revision": "48482cb4bc93fc007bf932d0",
+  "topics": [
+    "Blue",
+    "Silhouette",
+    "Pair"
+  ],
   "variants": [
     {
-      "width": 480,
-      "height": 320
+      "height": 320,
+      "width": 480
     },
     {
-      "width": 960,
-      "height": 640
+      "height": 640,
+      "width": 960
     },
     {
-      "width": 1800,
-      "height": 1201
+      "height": 1201,
+      "width": 1800
     }
   ]
 }

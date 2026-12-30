@@ -1,12 +1,6 @@
 {
-  "id": "20240329-125905-dsc08008",
   "addedAt": "2026-12-29T15:10:16.876Z",
   "featured": false,
-  "topics": [
-    "Blur",
-    "Dream",
-    "Group"
-  ],
   "hierarchicalSubject": [
     "Motifs",
     "Motifs|Blur",
@@ -14,19 +8,25 @@
     "People",
     "People|Group"
   ],
+  "id": "20240329-125905-dsc08008",
   "revision": "b950cf7fcf2b8c52e94b0a7f",
+  "topics": [
+    "Blur",
+    "Dream",
+    "Group"
+  ],
   "variants": [
     {
-      "width": 343,
-      "height": 480
+      "height": 480,
+      "width": 343
     },
     {
-      "width": 686,
-      "height": 960
+      "height": 960,
+      "width": 686
     },
     {
-      "width": 1286,
-      "height": 1800
+      "height": 1800,
+      "width": 1286
     }
   ]
 }

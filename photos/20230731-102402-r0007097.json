@@ -1,13 +1,6 @@
 {
-  "id": "20230731-102402-r0007097",
   "addedAt": "2026-12-29T15:09:40.289Z",
   "featured": false,
-  "topics": [
-    "Geometry",
-    "Blue",
-    "Space",
-    "Pair"
-  ],
   "hierarchicalSubject": [
     "Motifs",
     "Motifs|Geometry",
@@ -17,19 +10,26 @@
     "People",
     "People|Pair"
   ],
+  "id": "20230731-102402-r0007097",
   "revision": "61dfd005ba2faee85382a484",
+  "topics": [
+    "Geometry",
+    "Blue",
+    "Space",
+    "Pair"
+  ],
   "variants": [
     {
-      "width": 480,
-      "height": 320
+      "height": 320,
+      "width": 480
     },
     {
-      "width": 960,
-      "height": 640
+      "height": 640,
+      "width": 960
     },
     {
-      "width": 1800,
-      "height": 1200
+      "height": 1200,
+      "width": 1800
     }
   ]
 }

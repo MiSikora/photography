@@ -1,12 +1,6 @@
 {
-  "id": "20230725-201432-r0007068",
   "addedAt": "2026-12-29T15:09:35.783Z",
   "featured": false,
-  "topics": [
-    "Red",
-    "Blur",
-    "Solo"
-  ],
   "hierarchicalSubject": [
     "Colors",
     "Colors|Red",
@@ -15,19 +9,25 @@
     "People",
     "People|Solo"
   ],
+  "id": "20230725-201432-r0007068",
   "revision": "63146895b7eadfa016a0e150",
+  "topics": [
+    "Red",
+    "Blur",
+    "Solo"
+  ],
   "variants": [
     {
-      "width": 480,
-      "height": 320
+      "height": 320,
+      "width": 480
     },
     {
-      "width": 960,
-      "height": 640
+      "height": 640,
+      "width": 960
     },
     {
-      "width": 1800,
-      "height": 1200
+      "height": 1200,
+      "width": 1800
     }
   ]
 }

@@ -1,12 +1,6 @@
 {
-  "id": "20230509-050725-dsc04561",
   "addedAt": "2026-12-29T15:09:21.012Z",
   "featured": false,
-  "topics": [
-    "Red",
-    "Solo",
-    "Frame"
-  ],
   "hierarchicalSubject": [
     "Colors",
     "Colors|Red",
@@ -15,19 +9,25 @@
     "People|Solo",
     "Motifs|Frame"
   ],
+  "id": "20230509-050725-dsc04561",
   "revision": "8452520a846b98d60944a29e",
+  "topics": [
+    "Red",
+    "Solo",
+    "Frame"
+  ],
   "variants": [
     {
-      "width": 320,
-      "height": 480
+      "height": 480,
+      "width": 320
     },
     {
-      "width": 640,
-      "height": 960
+      "height": 960,
+      "width": 640
     },
     {
-      "width": 1200,
-      "height": 1800
+      "height": 1800,
+      "width": 1200
     }
   ]
 }

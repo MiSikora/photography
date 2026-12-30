@@ -1,29 +1,29 @@
 {
-  "id": "20230505-042223-dsc03957",
   "addedAt": "2026-12-29T21:26:23.684Z",
   "featured": false,
-  "topics": [
-    "Repetition",
-    "Space"
-  ],
   "hierarchicalSubject": [
     "Motifs",
     "Motifs|Repetition",
     "Motifs|Space"
   ],
+  "id": "20230505-042223-dsc03957",
   "revision": "19aab732c23a08a5f47126fc",
+  "topics": [
+    "Repetition",
+    "Space"
+  ],
   "variants": [
     {
-      "width": 320,
-      "height": 480
+      "height": 480,
+      "width": 320
     },
     {
-      "width": 640,
-      "height": 960
+      "height": 960,
+      "width": 640
     },
     {
-      "width": 1201,
-      "height": 1800
+      "height": 1800,
+      "width": 1201
     }
   ]
 }

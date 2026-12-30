@@ -1,15 +1,6 @@
 {
-  "id": "20240503-111635-dsc08055",
   "addedAt": "2026-12-29T15:10:34.152Z",
   "featured": false,
-  "topics": [
-    "Gesture",
-    "Glimpse",
-    "Red",
-    "Dream",
-    "Shadow",
-    "White"
-  ],
   "hierarchicalSubject": [
     "People",
     "People|Gesture",
@@ -21,19 +12,28 @@
     "Motifs|Shadow",
     "Colors|White"
   ],
+  "id": "20240503-111635-dsc08055",
   "revision": "769e1d852c6e7c9951a015c5",
+  "topics": [
+    "Gesture",
+    "Glimpse",
+    "Red",
+    "Dream",
+    "Shadow",
+    "White"
+  ],
   "variants": [
     {
-      "width": 320,
-      "height": 480
+      "height": 480,
+      "width": 320
     },
     {
-      "width": 640,
-      "height": 960
+      "height": 960,
+      "width": 640
     },
     {
-      "width": 1200,
-      "height": 1800
+      "height": 1800,
+      "width": 1200
     }
   ]
 }

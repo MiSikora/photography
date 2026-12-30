@@ -1,12 +1,6 @@
 {
-  "id": "20230615-125539-dsc05999",
   "addedAt": "2026-12-29T15:09:23.639Z",
   "featured": false,
-  "topics": [
-    "B&W",
-    "Geometry",
-    "Space"
-  ],
   "hierarchicalSubject": [
     "Colors",
     "Colors|B&W",
@@ -14,19 +8,25 @@
     "Motifs|Geometry",
     "Motifs|Space"
   ],
+  "id": "20230615-125539-dsc05999",
   "revision": "c827344a8542a6e2fd551c9f",
+  "topics": [
+    "B&W",
+    "Geometry",
+    "Space"
+  ],
   "variants": [
     {
-      "width": 320,
-      "height": 480
+      "height": 480,
+      "width": 320
     },
     {
-      "width": 640,
-      "height": 960
+      "height": 960,
+      "width": 640
     },
     {
-      "width": 1200,
-      "height": 1800
+      "height": 1800,
+      "width": 1200
     }
   ]
 }

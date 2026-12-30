@@ -1,13 +1,6 @@
 {
-  "id": "20230629-150639-dsc06807",
   "addedAt": "2026-12-29T21:26:34.738Z",
   "featured": false,
-  "topics": [
-    "Trace",
-    "Shadow",
-    "Orange",
-    "Blue"
-  ],
   "hierarchicalSubject": [
     "People",
     "People|Trace",
@@ -17,19 +10,26 @@
     "Colors|Orange",
     "Colors|Blue"
   ],
+  "id": "20230629-150639-dsc06807",
   "revision": "8c2f29e07bf7f8e34c9665a3",
+  "topics": [
+    "Trace",
+    "Shadow",
+    "Orange",
+    "Blue"
+  ],
   "variants": [
     {
-      "width": 320,
-      "height": 480
+      "height": 480,
+      "width": 320
     },
     {
-      "width": 640,
-      "height": 960
+      "height": 960,
+      "width": 640
     },
     {
-      "width": 1201,
-      "height": 1800
+      "height": 1800,
+      "width": 1201
     }
   ]
 }
