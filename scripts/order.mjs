@@ -7,6 +7,13 @@ function orientation(photo) {
   return "square";
 }
 
+function importDay(timestamp) {
+  if (!timestamp) return -Infinity;
+  // A local ISO timestamp must sort the same on the Mac and the build server.
+  const utc = /T[\d:.]+$/i.test(timestamp) ? timestamp + "Z" : timestamp;
+  return Math.floor(Date.parse(utc) / 86_400_000);
+}
+
 export function orderPhotos(photos) {
   const featured = [];
   const ordinary = [];
@@ -15,9 +22,7 @@ export function orderPhotos(photos) {
     group.push({
       photo,
       orientation: orientation(photo),
-      day: photo.addedAt
-        ? Math.floor(Date.parse(photo.addedAt) / 86_400_000)
-        : -Infinity,
+      day: importDay(photo.addedAt),
       shuffle: hash("sha256", photo.id),
     });
   }
