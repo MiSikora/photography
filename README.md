@@ -34,8 +34,6 @@ For R2 access, set `PHOTOGRAPHY_R2_ENDPOINT`, `PHOTOGRAPHY_R2_ACCESS_KEY_ID`, an
 
 In **Before You See**, filter photos by **With verse** or **Without verse**. Write a short Polish text in **Verse**. Sync saves it in the photo’s optional `verse` field and preserves line breaks. Clear the field to remove the photo from the reader. The eye appears in the gallery when at least one photo has a verse.
 
-Each new photo revision includes a 96 × 96 WebP background for the mobile viewer and Posy. `npm run photo:upload` restores missing backgrounds from the largest cached JPEG.
-
 Repeat imports preserve stars, alt text and verses. Use `--dry-run` with `add` or `publish` to preview changes.
 
 ## Licenses
