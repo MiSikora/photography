@@ -196,6 +196,7 @@ function setupViewer() {
   const eye = dialog.querySelector(".read-poem");
   const { showEye, bindHover } = createEye(eye, motion);
   const displayPhoto = setupPhotoLoading(dialog);
+  let skipInitialZoom = Boolean(entry);
   let feedbackTimer;
   let current;
   let pointerOpener;
@@ -343,7 +344,8 @@ function setupViewer() {
     if (!opening) revealTile(tile);
     showPoem(reading);
     if (opening) {
-      if (!reading) await zoom(tile, true);
+      if (skipInitialZoom) skipInitialZoom = false;
+      else if (!reading) await zoom(tile, true);
       return;
     }
     if (outgoing.contains(document.activeElement))
