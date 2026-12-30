@@ -25,7 +25,7 @@ For Cloudflare R2, set `PHOTOGRAPHY_R2_ENDPOINT`, `PHOTOGRAPHY_R2_ACCESS_KEY_ID`
 | `photo add /path/to/photo.jpg`           | Archive the original privately and upload public copies immediately.        |
 | `photo add /path/to/folder --dry-run`    | Preview all JPEGs in a folder and see which ones would be skipped.          |
 | `photo add /path/to/folder`              | Import all JPEGs in the folder.                                             |
-| `photo edit`                             | Change whether a photo is featured.                                         |
+| `photo edit`                             | Open Photography to edit stars and alt text.                                |
 | `photo remove`                           | Remove a photo from the gallery. Public copies remain accessible.           |
 | `photo publish --dry-run`                | Check pending changes without publishing.                                   |
 | `photo publish`                          | Update the gallery and publish all photo keywords to the public repository. |
@@ -44,7 +44,7 @@ Edit [gallery.config.json](gallery.config.json) to choose gallery themes. A them
 
 ## Edit on Mac
 
-Use macOS 15 or later and the Swift 6 command line tools. From the checkout you want to edit, run `make -C app install`. Open Photography in `~/Applications`. If you move the checkout, select its new location when prompted.
+Use macOS 15 or later and the Swift 6 command line tools. From the checkout you want to edit, run `make -C app install`. Run `photo edit` or open Photography in `~/Applications`. Launching it again brings the same window forward with drafts intact. If you move the checkout, select its new location when prompted.
 
 - Select a photo or use the arrow keys. Press **F** to toggle its star and **E** to edit alt text. **Return** adds a line, **Command-Return** advances, and **Escape** returns to the grid.
 - Choose **Featured** to inspect the current stars. Edits keep photos in place. Select the tab or a filter again to refresh its results. **Done** refreshes a changed visit when there is nothing to save.
