@@ -1,3 +1,5 @@
+import { hash } from "node:crypto";
+
 function orientation(photo) {
   const { width, height } = photo.variants.at(-1);
   if (width > height * 1.15) return "landscape";
@@ -5,54 +7,39 @@ function orientation(photo) {
   return "square";
 }
 
-function recencyScores(photos) {
-  const dates = photos.map((photo) => Date.parse(photo.addedAt));
-  const newestFirst = [...new Set(dates.filter(Number.isFinite))].sort(
-    (a, b) => b - a,
-  );
-  return new Map(
-    newestFirst.map((date, rank) => [
-      date,
-      4 * (1 - rank / newestFirst.length),
-    ]),
-  );
-}
-
-function score(candidate, previous, featuredRun) {
-  let points = candidate.recency;
-  if (candidate.photo.featured) points += 5 / (1 + featuredRun);
-  if (!previous) return points;
-  if (candidate.orientation === previous.orientation) points -= 2;
-  const repeatsTheme = candidate.photo.themeSlugs.some((slug) =>
-    previous.photo.themeSlugs.includes(slug),
-  );
-  if (repeatsTheme) points -= 1;
-  return points;
-}
-
 export function orderPhotos(photos) {
-  const recency = recencyScores(photos);
-  const remaining = photos.map((photo) => ({
-    photo,
-    orientation: orientation(photo),
-    recency: recency.get(Date.parse(photo.addedAt)) ?? 0,
-  }));
+  const featured = [];
+  const ordinary = [];
+  for (const photo of photos) {
+    const group = photo.featured ? featured : ordinary;
+    group.push({
+      photo,
+      orientation: orientation(photo),
+      day: photo.addedAt
+        ? Math.floor(Date.parse(photo.addedAt) / 86_400_000)
+        : -Infinity,
+      shuffle: hash("sha256", photo.id),
+    });
+  }
+  for (const group of [featured, ordinary]) {
+    group.sort((a, b) => b.day - a.day || a.shuffle.localeCompare(b.shuffle));
+  }
+
   const ordered = [];
   let previous;
-  let featuredRun = 0;
-  while (remaining.length) {
-    let bestIndex = 0;
-    let bestScore = -Infinity;
-    for (const [index, candidate] of remaining.entries()) {
-      const points = score(candidate, previous, featuredRun);
-      if (points > bestScore) {
-        bestIndex = index;
-        bestScore = points;
-      }
-    }
-    previous = remaining.splice(bestIndex, 1)[0];
-    ordered.push(previous.photo);
-    featuredRun = previous.photo.featured ? featuredRun + 1 : 0;
+  let run = 0;
+  while (ordered.length < photos.length) {
+    const wantFeatured = ordered.length % 3 === 0;
+    const group =
+      featured.length && (wantFeatured || !ordinary.length)
+        ? featured
+        : ordinary;
+    const index =
+      run >= 2 ? group.findIndex((item) => item.orientation !== previous) : 0;
+    const [next] = group.splice(Math.max(0, index), 1);
+    ordered.push(next.photo);
+    run = next.orientation === previous ? run + 1 : 1;
+    previous = next.orientation;
   }
   return ordered;
 }

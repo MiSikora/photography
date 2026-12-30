@@ -9,7 +9,6 @@ import {
 import { dirname, join } from "node:path";
 import { base, mediaOrigin } from "./config.mjs";
 import { cache, mediaKey, readCatalog } from "./catalog.mjs";
-import { orderPhotos } from "./order.mjs";
 import { readThemeMap, selectGallery } from "./themes.mjs";
 import { faviconLink, renderPage } from "./render.mjs";
 
@@ -99,7 +98,7 @@ export async function build({
         );
       }
     }
-    await writePages(staging, orderPhotos(photos), themes);
+    await writePages(staging, photos, themes);
     await writeFile(join(staging, ".nojekyll"), "");
     if (dryRun) return photos;
     await rm(output, { recursive: true, force: true });

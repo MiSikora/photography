@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { slugify } from "./catalog.mjs";
+import { orderPhotos } from "./order.mjs";
 
 export const themeMapPath = "gallery.config.json";
 
@@ -47,16 +48,20 @@ export function matchThemes(topics, map) {
 }
 
 export function selectGallery(photos, map) {
-  const ids = new Map();
-  const selected = photos.map((photo) => {
-    const matches = matchThemes(photo.topics, map);
-    for (const theme of matches) {
-      if (!ids.has(theme)) ids.set(theme, new Set());
-      ids.get(theme).add(photo.id);
+  const members = new Map([...map.values()].map((theme) => [theme, []]));
+  for (const photo of photos) {
+    for (const theme of matchThemes(photo.topics, map)) {
+      members.get(theme).push(photo);
     }
-    // Even a rare theme can distinguish consecutive photographs.
-    return { ...photo, themeSlugs: matches.map((theme) => theme.slug) };
-  });
-  const themes = [...map.values()].filter((theme) => ids.get(theme)?.size >= 3);
-  return { photos: selected, themes };
+  }
+
+  const themes = [];
+  for (const [theme, group] of members) {
+    if (group.length >= 3)
+      themes.push({
+        ...theme,
+        ids: orderPhotos(group).map((photo) => photo.id),
+      });
+  }
+  return { photos: orderPhotos(photos), themes };
 }

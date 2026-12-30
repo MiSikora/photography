@@ -19,18 +19,11 @@ if (gallery) {
   }).observe(gallery);
 }
 
-function showTheme(slug, resetScroll) {
+function showTheme(tiles, resetScroll) {
   if (!gallery) return;
 
   function render() {
-    if (slug) {
-      const matches = allTiles.filter((tile) =>
-        tile.dataset.themes.split(" ").includes(slug),
-      );
-      gallery.replaceChildren(...matches);
-    } else if (gallery.childElementCount !== allTiles.length) {
-      gallery.replaceChildren(...allTiles);
-    }
+    gallery.replaceChildren(...tiles);
     layoutGallery();
     if (resetScroll) window.scrollTo(0, 0);
   }

@@ -37,6 +37,12 @@ Public JPEGs have a maximum long edge of 1800 px. For panoramas and tall photos 
 
 Edit [gallery.config.json](gallery.config.json) to choose gallery themes. A theme appears once three photos share it.
 
+## Gallery
+
+All photos and each theme have their own order. A featured photo leads, followed by two ordinary photos. The pattern repeats until one group runs out. Each group favors the newest UTC import day and shuffles ties by photo ID. After two photos with the same orientation, the next slot favors a different orientation even if the photo is older.
+
+The viewer follows the same order at every screen size. Featured photos use the same size rules as other photos. Each row shows uncropped photos up to 900 px wide. Rows fill the gallery and stay within 540 px and 80% of the viewport height. The last row stays at or below the previous row's height and aligns left if it cannot fill the width.
+
 ## Licenses
 
 - Code and technical documentation — [Apache License 2.0](LICENSE-CODE.md)

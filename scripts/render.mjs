@@ -15,7 +15,7 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (char) => entities[char]);
 }
 
-function renderTile(photo, index, total, slugs) {
+function renderTile(photo, index, total) {
   const { variants } = photo;
   const { url, width, height } = variants.at(-1);
   const src = escapeHtml(url);
@@ -23,8 +23,7 @@ function renderTile(photo, index, total, slugs) {
   const srcset = variants
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
-  const tags = photo.themeSlugs.filter((slug) => slugs.has(slug));
-  return `<a class="tile" data-photo="${escapeHtml(photo.id)}" data-themes="${tags.join(" ")}" href="${src}" style="--ratio:${width} / ${height}">
+  return `<a class="tile" data-photo="${escapeHtml(photo.id)}" href="${src}" style="--ratio:${width} / ${height}">
       <img src="${src}" srcset="${escapeHtml(srcset)}"
         sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
         alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
@@ -34,8 +33,8 @@ function renderTile(photo, index, total, slugs) {
 function renderLinks(items) {
   return items
     .map(
-      ({ name, slug }) =>
-        `<a href="${base}/?theme=${slug}" data-theme="${slug}">${escapeHtml(name)}</a>`,
+      ({ name, slug, ids }) =>
+        `<a href="${base}/?theme=${slug}" data-theme="${slug}" data-photos="${ids.join(" ")}">${escapeHtml(name)}</a>`,
     )
     .join("\n");
 }
@@ -72,9 +71,8 @@ function renderThemes(themes) {
 }
 
 export function renderPage({ photos, themes }) {
-  const slugs = new Set(themes.map((t) => t.slug));
   const tiles = photos
-    .map((photo, i) => renderTile(photo, i, photos.length, slugs))
+    .map((photo, i) => renderTile(photo, i, photos.length))
     .join("\n");
 
   return `<!doctype html>

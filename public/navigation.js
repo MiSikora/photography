@@ -23,6 +23,12 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   const title = document.title;
   const favicon = document.head.querySelector('link[rel="icon"]');
   const photos = new Map(tiles.map((tile) => [tile.dataset.photo, tile]));
+  const members = new Map(
+    links.map((link) => [
+      link,
+      link.dataset.photos.split(" ").map((id) => photos.get(id)),
+    ]),
+  );
   let activeTheme = null;
 
   function expand(active) {
@@ -69,7 +75,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     // Keep the filter in this tab's history, out of shared photo URLs.
     const slug = tile ? history.state?.theme : url.searchParams.get("theme");
     let theme = links.find((a) => a.dataset.theme === slug);
-    if (tile && theme && !tile.dataset.themes.split(" ").includes(slug)) {
+    if (tile && theme && !members.get(theme).includes(tile)) {
       theme = undefined;
     }
     if (tile || !theme) url.searchParams.delete("theme");
@@ -78,7 +84,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
 
     if (theme !== activeTheme) {
       activeTheme = theme;
-      showTheme(theme?.dataset.theme, resetScroll);
+      showTheme(members.get(theme) ?? tiles, resetScroll);
     } else if (resetScroll) window.scrollTo(0, 0);
     refreshFavicon();
     const focus = bar && markCurrent(theme);
