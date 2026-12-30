@@ -99,7 +99,7 @@ async function writeAssets(staging, hasVerse) {
     ["layout.js", layout],
     ["navigation.js", navigation],
   ]);
-  return { style, layout, gallery, hasVerse };
+  return { style, layout, gallery, hasVerse, reader: hasVerse && reader };
 }
 
 async function writePages(staging, photos, themes, assets) {

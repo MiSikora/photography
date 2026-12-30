@@ -1,3 +1,4 @@
+import { eyeFrames } from "../public/eye.js";
 import { base } from "./config.mjs";
 
 const title = "Photography";
@@ -15,8 +16,12 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (char) => entities[char]);
 }
 
+function svg(content, size) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
+}
+
 function icon(path) {
-  return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+  return svg(`<path d="${path}"/>`, 21);
 }
 
 const close = icon("m6 6 12 12M6 18 18 6");
@@ -79,13 +84,18 @@ function renderThemes(themes, hasVerse) {
  <a class="all" href="${base}/" aria-current="page">All photos</a>
  <div class="theme-rail">${rail}</div>
  ${panels.join("\n")}
- ${hasVerse ? '<button class="verse-entry" title="Posy" aria-label="Posy" aria-haspopup="dialog"></button>' : ""}
+ ${hasVerse ? `<button class="verse-entry" title="Posy" aria-label="Posy" aria-haspopup="dialog">${svg(eyeFrames.at(-1), 25)}</button>` : ""}
  </nav>`;
 }
 
 export function renderPage(
   body,
-  { style = "style.css", layout = "layout.js", gallery = "gallery.js" } = {},
+  {
+    style = "style.css",
+    layout = "layout.js",
+    gallery = "gallery.js",
+    reader,
+  } = {},
 ) {
   return `<!doctype html>
 <html lang="en">
@@ -96,6 +106,7 @@ export function renderPage(
   ${faviconLink}
   <link rel="stylesheet" href="${base}/${style}">
   <link rel="modulepreload" href="${base}/${layout}">
+  ${reader ? `<link rel="modulepreload" href="${base}/${reader}">` : ""}
   <script>
     // Keep the fallback grid out of the first frame while the modules load.
     document.documentElement.classList.add("preparing");
@@ -158,7 +169,7 @@ export function renderGallery({ photos, themes }, hasVerse) {
     <span class="copy-status" role="status"></span>
     <button class="close" type="button" aria-label="Close viewer" autofocus>${close}</button>
     <button class="previous" type="button" aria-label="Previous photo">${previous}</button>
-    <button class="read-poem" type="button" aria-label="Read poem" disabled></button>
+    <button class="read-poem" type="button" aria-label="Read poem" disabled>${svg(eyeFrames[0], 25)}</button>
     <button class="next" type="button" aria-label="Next photo">${next}</button>
   </dialog>
   ${hasVerse ? renderReader() : ""}`
