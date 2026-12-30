@@ -281,10 +281,20 @@ function setupViewer() {
       }
       revealTile(last);
       if (scene.classList.contains("reading")) {
-        if (motion.matches)
-          await dialog.animate([{ opacity: 1 }, { opacity: 0 }], 290).finished;
-      } else await zoom(last, false);
-      if (current !== last) last.classList.remove("viewing");
+        last.classList.remove("viewing");
+        if (motion.matches) {
+          const fade = [{ opacity: 1 }, { opacity: 0 }];
+          scene.querySelector(".poem").animate(fade, {
+            duration: 130,
+            fill: "forwards",
+          });
+          await dialog.animate(fade, { duration: 320, easing: "ease-in-out" })
+            .finished;
+        }
+      } else {
+        await zoom(last, false);
+        if (current !== last) last.classList.remove("viewing");
+      }
       if (current) return;
       displayPhoto(null);
       dialog.close();
