@@ -1,3 +1,4 @@
+import { createEye } from "./eye.js";
 import { glow } from "./glow.js";
 import { layoutPhotos } from "./layout.js";
 import { setupNavigation, isPlainClick } from "./navigation.js";
@@ -192,6 +193,8 @@ function setupViewer() {
   const next = dialog.querySelector(".next");
   const copy = dialog.querySelector(".copy");
   const status = dialog.querySelector(".copy-status");
+  const eye = dialog.querySelector(".read-poem");
+  const { showEye, bindHover } = createEye(eye, motion);
   const displayPhoto = setupPhotoLoading(dialog);
   let feedbackTimer;
   let current;
@@ -229,14 +232,35 @@ function setupViewer() {
         timing,
       ),
     ];
-    for (const node of dialog.querySelectorAll("button, .copy-status, .glow"))
+    for (const node of dialog.querySelectorAll(
+      ":scope > button:not(.read-poem), .copy-status, .glow",
+    ))
       animations.push(node.animate([{ opacity: 0 }, {}], timing));
     await Promise.allSettled(animations.map((a) => a.finished));
     animations.forEach((a) => a.cancel());
   }
 
-  async function showPhoto(tile) {
+  function showPoem(reading) {
+    const poem = scene.querySelector(".poem");
+    const wasReading = scene.classList.contains("reading");
+    status.textContent = "";
+    scene.classList.toggle("reading", reading);
+    scene.querySelector(".picture").inert = reading;
+    if (poem) poem.inert = !reading;
+    copy.inert = reading;
+    if (!poem && document.activeElement === eye)
+      close.focus({ preventScroll: true });
+    showEye(!!poem && !reading);
+    if (reading) poem.focus({ preventScroll: true });
+    else if (wasReading) eye.focus({ preventScroll: true });
+  }
+
+  async function showPhoto(tile, reading = false) {
     if (!tile && !current) return;
+    if (tile && tile === current && !pending) {
+      showPoem(reading);
+      return;
+    }
     dialog.getAnimations({ subtree: true }).forEach((a) => a.finish());
     dialog
       .querySelectorAll(".scene[aria-hidden]")
@@ -247,7 +271,11 @@ function setupViewer() {
     const last = current;
     current = tile;
     if (!tile) {
-      await zoom(last, false);
+      showEye(false);
+      if (scene.classList.contains("reading")) {
+        if (motion.matches)
+          await dialog.animate([{ opacity: 1 }, { opacity: 0 }], 290).finished;
+      } else await zoom(last, false);
       if (current !== last) last.classList.remove("viewing");
       if (current) return;
       displayPhoto(null);
@@ -269,32 +297,53 @@ function setupViewer() {
       "--aspect",
       tile.style.getPropertyValue("--ratio"),
     );
+    if (tile.dataset.verse) {
+      const picture = incoming.querySelector(".picture");
+      bindHover(picture);
+      picture.onclick = readPoem;
+
+      const poem = document.createElement("button");
+      poem.className = "poem leaf";
+      poem.inert = true;
+      poem.lang = "pl";
+      poem.textContent = tile.dataset.verse;
+      poem.onclick = () => history.back();
+      incoming.append(poem);
+    }
     dialog.append(incoming);
     const ready = displayPhoto(tile, incoming);
+    const outgoing = scene;
+    if (!opening && motion.matches) {
+      pending = incoming;
+      incoming.style.visibility = "hidden";
+      await ready;
+      if (pending !== incoming) return;
+      pending = null;
+      incoming.style.visibility = "";
+    }
+    scene = incoming;
+    showPoem(reading);
     if (opening) {
-      scene = incoming;
-      await zoom(tile, true);
+      if (!reading) await zoom(tile, true);
       return;
     }
-    const outgoing = scene;
+    if (outgoing.contains(document.activeElement))
+      close.focus({ preventScroll: true });
     if (!motion.matches) {
-      scene = incoming;
       outgoing.remove();
       return;
     }
-    pending = incoming;
-    incoming.style.visibility = "hidden";
-    await ready;
-    if (pending !== incoming) return;
-    pending = null;
-    scene = incoming;
+    outgoing.inert = true;
     outgoing.setAttribute("aria-hidden", "true");
-    incoming.style.visibility = "";
     const blend = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: 260,
       easing: "ease-in-out",
     });
     blend.onfinish = () => outgoing.remove();
+  }
+
+  function readPoem() {
+    if (current?.dataset.verse && !pending) selectPhoto(current, true);
   }
 
   function showPrevious() {
@@ -328,10 +377,12 @@ function setupViewer() {
     selectPhoto(tile);
   });
 
+  eye.addEventListener("click", readPoem);
   close.addEventListener("click", () => selectPhoto(null));
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
-    selectPhoto(null);
+    if (history.state?.poem) history.back();
+    else selectPhoto(null);
   });
   previous.addEventListener("click", showPrevious);
   next.addEventListener("click", showNext);

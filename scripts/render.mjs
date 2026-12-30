@@ -143,6 +143,7 @@ export function renderGallery({ photos, themes }, hasVerse) {
     <span class="copy-status" role="status"></span>
     <button class="close" type="button" aria-label="Close viewer" autofocus>${close}</button>
     <button class="previous" type="button" aria-label="Previous photo">${previous}</button>
+    <button class="read-poem" type="button" aria-label="Read poem" disabled></button>
     <button class="next" type="button" aria-label="Next photo">${next}</button>
   </dialog>
   ${hasVerse ? renderReader() : ""}`

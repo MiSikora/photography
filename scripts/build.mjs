@@ -87,10 +87,15 @@ async function writeAssets(staging, hasVerse) {
   const layout = await asset("layout.js");
   const navigation = await asset("navigation.js");
   const glow = await asset("glow.js");
-  const reader = await asset("reader.js", [["glow.js", glow]]);
+  const eye = await asset("eye.js");
+  const reader = await asset("reader.js", [
+    ["glow.js", glow],
+    ["eye.js", eye],
+  ]);
   const gallery = await asset("gallery.js", [
     ["glow.js", glow],
     ["reader.js", reader],
+    ["eye.js", eye],
     ["layout.js", layout],
     ["navigation.js", navigation],
   ]);

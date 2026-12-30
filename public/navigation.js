@@ -31,6 +31,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     ]),
   );
   let activeTheme = null;
+  let afterPoem;
 
   function expand(active) {
     for (const { button, panel } of groups) {
@@ -89,11 +90,25 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     } else if (resetScroll) window.scrollTo(0, 0);
     refreshFavicon();
     const focus = bar && markCurrent(theme);
-    showPhoto?.(tile);
+    showPhoto?.(tile, history.state?.poem === id && !!tile?.dataset.verse);
     return focus;
   }
 
-  function selectPhoto(tile) {
+  function selectPhoto(tile, poem = false) {
+    if (poem) {
+      history.pushState(
+        { ...history.state, poem: tile.dataset.photo },
+        "",
+        tile.href,
+      );
+      showPhoto(tile, true);
+      return;
+    }
+    if (history.state?.poem) {
+      if (!tile && history.state.fromGallery) return history.go(-2);
+      afterPoem = tile;
+      return history.back();
+    }
     if (!tile && history.state?.fromGallery) return history.back();
     const url = tile ? tile.href : home.href;
     if (tile && location.pathname === home.pathname) {
@@ -112,8 +127,14 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     );
   }
 
-  update();
-  window.addEventListener("popstate", () => update());
+  window.addEventListener("popstate", () => {
+    if (afterPoem === undefined) return update();
+    const tile = afterPoem;
+    afterPoem = undefined;
+    selectPhoto(tile);
+  });
+  if (history.state?.poem) history.back();
+  else update();
   if (!bar) return selectPhoto;
 
   rail.addEventListener("scroll", fadeEdges);

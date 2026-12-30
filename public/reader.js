@@ -1,81 +1,5 @@
+import { createEye } from "./eye.js";
 import { glow } from "./glow.js";
-
-function animateEyeButton(entry, motion) {
-  const frames = [
-    '<path d="M3 9Q12 20 21 9M6 12l-2 3m6-1-1 4m5-4 1 4m3-6 2 3"/>',
-    '<path d="M2.5 10Q12 20 21.5 10Q12 16 2.5 10ZM6 13l-1.5 2m6 0-.5 2m5-2 .5 2m2.5-4 1.5 2"/>',
-    '<path d="M2 11Q12 22 22 11Q12 10 2 11ZM9.3 11a3 3 0 1 0 5.4 0M6 14l-1 1.5m13-1.5 1 1.5"/>',
-    '<path d="M2 12Q12 4 22 12Q12 24 2 12Z"/><circle cx="12" cy="12" r="3"/>',
-    '<path d="M2 12Q12 -1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3"/>',
-  ];
-  entry.innerHTML =
-    '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>';
-  let frame = 0,
-    timer,
-    hovering = false;
-  const draw = (i) => {
-    frame = i;
-    entry.querySelector("svg").innerHTML = frames[i];
-  };
-  function scheduleBlink() {
-    if (
-      hovering ||
-      !motion.matches ||
-      document.hidden ||
-      document.querySelector("dialog[open]")
-    )
-      return;
-    timer = setTimeout(
-      () => animateEye(true, true),
-      8000 + Math.random() * 12000,
-    );
-  }
-  function animateEye(open, idle = false) {
-    clearTimeout(timer);
-    const target = open ? frames.length - 1 : 0;
-    if (!motion.matches) {
-      draw(target);
-      return;
-    }
-    if (frame !== target) {
-      draw(frame + Math.sign(target - frame));
-      timer = setTimeout(() => animateEye(open, idle), idle ? 110 : 80);
-    } else if (idle && open) {
-      timer = setTimeout(() => animateEye(false, true), 500);
-    } else if (!open) {
-      scheduleBlink();
-    }
-  }
-  function resetEye() {
-    hovering = false;
-    clearTimeout(timer);
-    draw(0);
-    scheduleBlink();
-  }
-  entry.onpointermove = (event) => {
-    if (
-      hovering ||
-      event.pointerType !== "mouse" ||
-      document.querySelector("dialog[open]")
-    )
-      return;
-    hovering = true;
-    animateEye(true);
-  };
-  entry.onpointerleave = () => {
-    if (!hovering) return;
-    hovering = false;
-    animateEye(false);
-  };
-  entry.onpointercancel = resetEye;
-  window.addEventListener("blur", resetEye);
-  const observer = new MutationObserver(resetEye);
-  for (const dialog of document.querySelectorAll("dialog"))
-    observer.observe(dialog, { attributeFilter: ["open"] });
-  document.addEventListener("visibilitychange", resetEye);
-  motion.addEventListener("change", resetEye);
-  resetEye();
-}
 
 const orderKey = "photography.beforeYouSee.order";
 const currentKey = "photography.beforeYouSee.current";
@@ -130,7 +54,7 @@ export function setupReader(entries, motion) {
   } catch {}
   let page;
   let closing = false;
-  animateEyeButton(entry, motion);
+  createEye(entry, motion, { blink: true });
 
   const hint = document.createElement("strong");
   hint.lang = /^pl(-|$)/i.test(navigator.language) ? "pl" : "en";
