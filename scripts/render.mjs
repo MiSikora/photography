@@ -15,6 +15,14 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (char) => entities[char]);
 }
 
+function icon(path) {
+  return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+}
+
+const close = icon("m6 6 12 12M6 18 18 6");
+const previous = icon("M20 12H4m6-6-6 6 6 6");
+const next = icon("M4 12h16m-6-6 6 6-6 6");
+
 function renderTile(photo, index, total) {
   const { variants } = photo;
   const { url, width, height } = variants.at(-1);
@@ -113,15 +121,12 @@ export function renderGallery({ photos, themes }) {
     tiles
       ? `<dialog class="viewer" aria-label="Photo viewer">
     <button class="copy" type="button" aria-label="Copy photo link" title="Copy photo link">
-      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M10 7l3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8"/>
-      </svg>
+      ${icon("M10 7l3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8")}
     </button>
     <span class="copy-status" role="status"></span>
-    <button class="close" type="button" aria-label="Close viewer" autofocus>×</button>
-    <button class="previous" type="button" aria-label="Previous photo">←</button>
-    <img alt="">
-    <button class="next" type="button" aria-label="Next photo">→</button>
+    <button class="close" type="button" aria-label="Close viewer" autofocus>${close}</button>
+    <button class="previous" type="button" aria-label="Previous photo">${previous}</button>
+    <button class="next" type="button" aria-label="Next photo">${next}</button>
   </dialog>`
       : ""
   }`;

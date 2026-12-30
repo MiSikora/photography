@@ -1,3 +1,4 @@
+import { glow } from "./glow.js";
 import { layoutPhotos } from "./layout.js";
 import { setupNavigation, isPlainClick } from "./navigation.js";
 
@@ -125,7 +126,7 @@ function setupPhotoLoading(dialog) {
     });
   }
 
-  return async function displayPhoto(tile) {
+  return async function displayPhoto(tile, scene) {
     clearTimeout(hoverTimer);
     if (!tile) {
       preloaded.clear();
@@ -140,7 +141,8 @@ function setupPhotoLoading(dialog) {
     }
 
     const thumbnail = tile.querySelector("img");
-    const photo = loadPhoto(tile, "high");
+    const loaded = loadPhoto(tile, "high");
+    const photo = loaded.isConnected ? loaded.cloneNode() : loaded;
     photo.alt = thumbnail.alt;
 
     let visible = photo;
@@ -156,7 +158,9 @@ function setupPhotoLoading(dialog) {
       visible.alt = thumbnail.alt;
       visible.src = thumbnail.currentSrc;
     }
-    dialog.querySelector("img").replaceWith(visible);
+    scene.querySelector(".picture").append(visible);
+    const background = glow(thumbnail);
+    scene.prepend(background);
 
     try {
       await photo.decode();
@@ -166,6 +170,7 @@ function setupPhotoLoading(dialog) {
     }
     if (!dialog.open || !visible.isConnected) return;
     if (visible !== photo) visible.replaceWith(photo);
+    if (!background.hasChildNodes()) background.replaceWith(glow(photo));
     if (before) loadPhoto(before, "low");
     if (after) loadPhoto(after, "low");
   };
@@ -184,29 +189,117 @@ function setupViewer() {
   let current;
   let pointerOpener;
 
-  function showPhoto(tile) {
+  let scene;
+  let pending;
+
+  async function zoom(tile, opening) {
+    if (!motion.matches) return;
+    if (!opening)
+      tile.scrollIntoView({ block: "nearest", behavior: "instant" });
+    const from = tile.getBoundingClientRect();
+    const image = scene.querySelector(".picture");
+    const to = image.getBoundingClientRect();
+    const visible =
+      from.bottom > 0 && from.top < innerHeight && to.width && to.height;
+    const transform = visible
+      ? `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width}, ${from.height / to.height})`
+      : "none";
+    const timing = {
+      duration: opening ? 380 : 290,
+      direction: opening ? "normal" : "reverse",
+      easing: opening
+        ? "cubic-bezier(.23,.72,.24,1)"
+        : "cubic-bezier(.5,0,.76,.62)",
+      fill: "both",
+    };
+    const animations = [
+      image.animate(
+        [
+          { transform, opacity: visible ? 1 : 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        timing,
+      ),
+    ];
+    for (const node of dialog.querySelectorAll("button, .copy-status, .glow"))
+      animations.push(node.animate([{ opacity: 0 }, {}], timing));
+    await Promise.allSettled(animations.map((a) => a.finished));
+    animations.forEach((a) => a.cancel());
+  }
+
+  async function showPhoto(tile) {
+    if (!tile && !current) return;
+    dialog.getAnimations({ subtree: true }).forEach((a) => a.finish());
+    dialog
+      .querySelectorAll(".scene[aria-hidden]")
+      .forEach((node) => node.remove());
     status.textContent = "";
+    pending?.remove();
+    pending = null;
+    const last = current;
     current = tile;
-    displayPhoto(tile);
     if (!tile) {
+      await zoom(last, false);
+      if (current !== last) last.classList.remove("viewing");
+      if (current) return;
+      displayPhoto(null);
       dialog.close();
+      scene?.remove();
+      scene = null;
       return;
     }
+    last?.classList.remove("viewing");
+    tile.classList.add("viewing");
     previous.setAttribute("aria-disabled", !tile.previousElementSibling);
     next.setAttribute("aria-disabled", !tile.nextElementSibling);
-    if (!dialog.open) dialog.showModal();
+    const opening = !dialog.open;
+    if (opening) dialog.showModal();
+    const incoming = document.createElement("div");
+    incoming.className = "scene";
+    incoming.innerHTML = '<div class="stage"><div class="picture"></div></div>';
+    incoming.style.setProperty(
+      "--aspect",
+      tile.style.getPropertyValue("--ratio"),
+    );
+    dialog.append(incoming);
+    const ready = displayPhoto(tile, incoming);
+    if (opening) {
+      scene = incoming;
+      await zoom(tile, true);
+      return;
+    }
+    const outgoing = scene;
+    if (!motion.matches) {
+      scene = incoming;
+      outgoing.remove();
+      return;
+    }
+    pending = incoming;
+    incoming.style.visibility = "hidden";
+    await ready;
+    if (pending !== incoming) return;
+    pending = null;
+    scene = incoming;
+    outgoing.setAttribute("aria-hidden", "true");
+    incoming.style.visibility = "";
+    const blend = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 260,
+      easing: "ease-in-out",
+    });
+    blend.onfinish = () => outgoing.remove();
   }
 
   function showPrevious() {
-    if (current.previousElementSibling)
+    if (current?.previousElementSibling)
       selectPhoto(current.previousElementSibling);
   }
 
   function showNext() {
-    if (current.nextElementSibling) selectPhoto(current.nextElementSibling);
+    if (current?.nextElementSibling) selectPhoto(current.nextElementSibling);
   }
 
   copy.addEventListener("click", async () => {
+    if (!current) return;
     const link = current.href;
     try {
       await navigator.clipboard.writeText(link);
@@ -245,7 +338,7 @@ function setupViewer() {
   });
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
-    dialog.querySelector("img").removeAttribute("src");
+
     // Escape can leave a focus ring when the dialog restores a clicked tile.
     pointerOpener?.blur();
   });

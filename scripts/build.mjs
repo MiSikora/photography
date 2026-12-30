@@ -70,7 +70,9 @@ async function writeAssets(staging) {
   const style = await asset("style.css");
   const layout = await asset("layout.js");
   const navigation = await asset("navigation.js");
+  const glow = await asset("glow.js");
   const gallery = await asset("gallery.js", [
+    ["glow.js", glow],
     ["layout.js", layout],
     ["navigation.js", navigation],
   ]);
