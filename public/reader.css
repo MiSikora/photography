@@ -18,19 +18,10 @@
 .themes .verse-entry {
   justify-self: end;
   margin: 0 10px 0 4px;
-  color: var(--muted);
-}
-.themes .verse-entry::after {
-  display: none;
+  opacity: 0.72;
 }
 .verse-entry svg {
   pointer-events: none;
-}
-.themes .verse-entry:focus-visible,
-.themes .verse-entry:hover {
-  color: var(--accent);
-  text-decoration: none;
-  outline: none;
 }
 :root:has(.reader[open]) {
   overflow: hidden;
@@ -68,9 +59,6 @@
 }
 .reader .turn:focus-visible {
   outline: none;
-}
-.themes .verse-entry:focus-visible svg {
-  stroke-width: 2.2;
 }
 .print,
 .leaf {

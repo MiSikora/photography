@@ -37,9 +37,18 @@ button {
   cursor: pointer;
 }
 
-:focus-visible {
+:where(:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+button:has(> svg) {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible > svg {
+  stroke-width: 2.2;
 }
 
 .visually-hidden {
@@ -103,8 +112,9 @@ button {
   white-space: pre;
 }
 
-.themes button::after {
+.theme-rail button::after {
   content: "";
+  color: var(--ink);
   width: 0.32em;
   height: 0.32em;
   margin: -0.15em 0 0 0.55em;
@@ -119,15 +129,15 @@ button {
 }
 
 .themes a:is(:hover, [aria-current]),
-.themes button:is(:hover, [aria-expanded="true"]),
+.theme-rail button:is(:hover, [aria-expanded="true"]),
 .themes button:has(span:not(:empty)),
-.themes :focus-visible {
+.themes :is(a, button[aria-expanded]):focus-visible {
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
   text-decoration-color: var(--accent);
 }
 
-.themes :focus-visible {
+.themes :is(a, button[aria-expanded]):focus-visible {
   outline: none;
   color: var(--accent);
   text-decoration-style: double;
@@ -386,13 +396,8 @@ button {
   padding: 0;
 }
 
-.viewer button:focus-visible {
+.viewer .poem:focus-visible {
   outline: none;
-}
-
-.viewer button:not(.close, .poem, .read-poem):focus-visible {
-  color: var(--accent);
-  outline: 1px solid currentColor;
 }
 
 .viewer button[aria-disabled="true"] {
@@ -413,15 +418,12 @@ button {
 
 .viewer .close {
   grid-area: close;
-
-  -webkit-tap-highlight-color: transparent;
 }
 
 .viewer .read-poem {
   grid-area: poem;
   justify-self: center;
   opacity: 0.72;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .viewer .read-poem:disabled,
