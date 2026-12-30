@@ -1,7 +1,7 @@
 import { createEye } from "./eye.js";
 import { glow } from "./glow.js";
 import { layoutPhotos } from "./layout.js";
-import { setupNavigation, isPlainClick } from "./navigation.js";
+import { setupNavigation, isPlainClick, setupSwipe } from "./navigation.js";
 
 // Direct photo visits start with the full image and load the shared grid once.
 const entry = document.querySelector(".photo-entry");
@@ -405,6 +405,7 @@ function setupViewer() {
   });
   previous.addEventListener("click", showPrevious);
   next.addEventListener("click", showNext);
+  setupSwipe(dialog, (step) => (step < 0 ? showPrevious() : showNext()));
   dialog.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();

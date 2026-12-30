@@ -236,6 +236,18 @@ button:focus-visible > svg {
   }
 }
 
+@media (pointer: coarse) {
+  .themes.scrolled-down:not(:has([aria-expanded="true"], :focus-visible)) {
+    transform: translateY(-100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .themes {
+      transition: transform 180ms ease-out;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .theme-panel:not([hidden]) {
     animation: appear 0.16s ease-out;
@@ -362,6 +374,12 @@ button:focus-visible > svg {
   filter: blur(55px) saturate(1.35);
 }
 
+@media (pointer: coarse) {
+  .glow canvas {
+    filter: none;
+  }
+}
+
 .stage {
   height: 100%;
   container-type: size;
@@ -460,6 +478,28 @@ button:focus-visible > svg {
     grid-template: auto minmax(0, 1fr) auto / auto 1fr auto;
     grid-template-areas: "copy status close" "image image image" "previous poem next";
     padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .viewer[open] {
+    grid-template: 44px 1fr 44px / 44px 1fr 44px;
+    grid-template-areas: "copy image close" "previous image next" ". image poem";
+    padding: 6px;
+  }
+
+  .viewer .copy-status {
+    position: absolute;
+    grid-area: auto;
+    top: 12px;
+    left: 54px;
+    pointer-events: none;
+  }
+
+  .viewer .copy-status:not(:empty) {
+    background: #141414db;
+    padding: 6px 10px;
+    border-radius: 4px;
   }
 }
 

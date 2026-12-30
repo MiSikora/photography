@@ -1,3 +1,32 @@
+export function setupSwipe(dialog, move) {
+  let origin = null;
+  dialog.addEventListener(
+    "touchstart",
+    (event) => {
+      origin =
+        event.touches.length === 1 && !(window.visualViewport?.scale > 1)
+          ? event.touches[0]
+          : null;
+    },
+    { passive: true },
+  );
+  dialog.addEventListener("touchcancel", () => {
+    origin = null;
+  });
+  dialog.addEventListener("touchend", (event) => {
+    const start = origin;
+    origin = null;
+    if (!start || event.touches.length || window.visualViewport?.scale > 1)
+      return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    event.preventDefault();
+    move(dx < 0 ? 1 : -1);
+  });
+}
+
 export function isPlainClick(event) {
   return (
     event.button === 0 &&
@@ -136,6 +165,18 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   if (history.state?.poem) history.back();
   else update();
   if (!bar) return selectPhoto;
+
+  let anchor = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = Math.max(0, window.scrollY);
+    if (document.querySelector("dialog[open]")) {
+      anchor = y;
+      return;
+    }
+    if (y > 0 && Math.abs(y - anchor) < 8) return;
+    bar.classList.toggle("scrolled-down", y > anchor && y > bar.offsetHeight);
+    anchor = y;
+  });
 
   rail.addEventListener("scroll", fadeEdges);
   new ResizeObserver(fadeEdges).observe(rail);

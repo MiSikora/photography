@@ -219,6 +219,32 @@
     bottom: 4px;
   }
 }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .print {
+    padding: 6px 58px;
+  }
+  .reader .leave {
+    top: 6px;
+    right: 6px;
+  }
+  .reader nav:not([hidden]) {
+    inset: 6px;
+    transform: none;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .reader nav button {
+    pointer-events: auto;
+  }
+  .reader nav span {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    width: 44px;
+    text-align: center;
+    font-size: 13px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .epilogue:not([inert]) > div {
     animation: ink 1100ms 330ms ease-out backwards;

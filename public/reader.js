@@ -1,5 +1,6 @@
 import { createEye } from "./eye.js";
 import { glow } from "./glow.js";
+import { setupSwipe } from "./navigation.js";
 
 const orderKey = "photography.beforeYouSee.order";
 const currentKey = "photography.beforeYouSee.current";
@@ -249,6 +250,7 @@ export function setupReader(entries, motion) {
   };
   back.onclick = () => move(-1);
   next.onclick = () => move(1);
+  setupSwipe(reader, move);
   reader.onkeydown = (event) => {
     if (event.key === "Escape") event.preventDefault();
     if (event.metaKey || event.ctrlKey || event.altKey) return;
