@@ -84,9 +84,15 @@ struct Photo: Identifiable, Hashable, Sendable {
             if changeAlt {
                 json["alt"] = newAlt
             }
-            let updated = try JSONSerialization.data(
+            let encoded = try JSONSerialization.data(
                 withJSONObject: json, options: [.prettyPrinted, .withoutEscapingSlashes, .sortedKeys]
-            ) + Data([10])
+            )
+            // Match Prettier's json-stringify spacing without touching quoted text.
+            let text = String(decoding: encoded, as: UTF8.self)
+                .replacingOccurrences(of: #"(?m)^( *"[^"]*") : "#, with: "$1: ", options: .regularExpression)
+                .replacingOccurrences(of: #"\[\n\s*\]"#, with: "[]", options: .regularExpression)
+                .replacingOccurrences(of: #"\{\n\s*\}"#, with: "{}", options: .regularExpression)
+            let updated = Data((text + "\n").utf8)
             let saved = try Photo(updated, file: file)
             try updated.write(to: file, options: .atomic)
             return saved

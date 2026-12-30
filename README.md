@@ -13,6 +13,12 @@ npm run preview
 
 Open the [local preview](http://127.0.0.1:4173/photography/). If there are no photos, the gallery shows sample images.
 
+## Formatting
+
+Run `git config --local core.hooksPath .githooks` once per checkout after `npm ci`. The pre-commit hook formats staged files that Prettier supports. If a staged file needs formatting and also has unstaged edits, the hook stops so you can format and stage the intended changes yourself.
+
+Use `npm run format` to format the project. Photo records use sorted keys and Prettier's `json-stringify` layout so imports and Sync produce the same formatting.
+
 ## Photos
 
 Install ImageMagick 7 and ExifTool, then run `npm run install:cli`.

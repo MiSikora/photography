@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { promisify } from "node:util";
 import { themeMapPath } from "./themes.mjs";
 import { build } from "./build.mjs";
@@ -83,6 +84,9 @@ async function commitMetadata(paths, newFiles, head) {
     throw new Error("Git changed while publishing. Run photo publish again.");
 
   if (!paths.length) return head;
+  const files = paths.filter((path) => existsSync(path));
+  if (files.length)
+    await run("node_modules/.bin/prettier", ["--write", "--", ...files]);
   if (newFiles.length) await git("add", "--intent-to-add", "--", ...newFiles);
   await git(
     "commit",

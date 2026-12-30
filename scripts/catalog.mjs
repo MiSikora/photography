@@ -104,12 +104,21 @@ export async function readCatalog(directory = "photos") {
   return { photos };
 }
 
+function sortedKeys(key, value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((name) => [name, value[name]]),
+  );
+}
+
 export async function savePhoto(photo) {
   await mkdir("photos", { recursive: true });
   await mkdir(cache, { recursive: true });
   const temp = join(cache, randomUUID() + ".json");
   try {
-    await writeFile(temp, JSON.stringify(photo, null, 2) + "\n");
+    await writeFile(temp, JSON.stringify(photo, sortedKeys, 2) + "\n");
     await rename(temp, join("photos", photo.id + ".json"));
   } finally {
     await rm(temp, { force: true });
