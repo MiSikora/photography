@@ -390,7 +390,7 @@ button {
   outline: none;
 }
 
-.viewer button:not(.close, .poem):focus-visible {
+.viewer button:not(.close, .poem, .read-poem):focus-visible {
   color: var(--accent);
   outline: 1px solid currentColor;
 }
@@ -421,6 +421,7 @@ button {
   grid-area: poem;
   justify-self: center;
   opacity: 0.72;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .viewer .read-poem:disabled,
