@@ -36,5 +36,5 @@ Repeat imports preserve stars and alt text. Use `--dry-run` with `add` or `publi
 
 ## Licenses
 
-- Code and technical documentation — [Apache License 2.0](LICENSE-CODE.md)
+- Source code, technical documentation, and Mac app icon — [Apache License 2.0](LICENSE-CODE.md)
 - Photographs and demo images — [CC BY-NC-ND 4.0](LICENSE-CONTENT.md)

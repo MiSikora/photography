@@ -2,7 +2,7 @@
 
 Copyright 2026 Michał Sikora
 
-The Apache License, Version 2.0, applies to the gallery’s original code and technical documentation. [Photographs and demo images](LICENSE-CONTENT.md) are licensed separately. Third-party software retains its own licenses.
+The Apache License, Version 2.0, applies to this project’s original source code, technical documentation, and [Mac app icon](app/Photography.png). [Photographs and demo images](LICENSE-CONTENT.md) are licensed separately. Third-party software retains its own licenses.
 
 Apache License
 ==============
