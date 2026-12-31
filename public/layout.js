@@ -6,62 +6,34 @@ function planRows(ratios, width, gap, viewportHeight) {
   const limit = Math.min(540, viewportHeight * 0.8);
   const cost = (height) => Math.log(height / target) ** 2 + 0.04;
 
-  function heightLimit(start, end, previous = limit) {
-    if (width < 600 && end === start + 1) return Infinity;
-    return Math.min(limit, previous);
-  }
-
-  const tails = [];
-  let sum = 0;
-  let widest = 0;
-  for (let start = ratios.length - 1; start >= 0; start--) {
-    sum += ratios[start];
-    widest = Math.max(widest, ratios[start]);
-    const space = width - gap * (ratios.length - start - 1);
-    if (space <= 0) break;
-    tails[start] = {
-      sum,
-      space,
-      height: Math.min(space / sum, 900 / widest),
-    };
-  }
-
-  let winner;
-  function finish(row) {
-    const tail = tails[row.end];
-    if (!tail) return;
-    const height = Math.min(
-      tail.height,
-      heightLimit(row.end, ratios.length, row.height),
-    );
-    const unused = (tail.space - tail.sum * height) / width;
-    const total = row.cost + cost(height) + 1.4 * unused ** 2;
-    if (!winner || total < winner.cost)
-      winner = { previous: row, end: ratios.length, height, cost: total };
-  }
-
-  const best = [{ end: 0, cost: 0, height: limit }];
-  finish(best[0]);
+  const best = [{ end: 0, cost: 0 }];
   for (let start = 0; start < ratios.length; start++) {
     const previous = best[start];
     if (!previous) continue;
     let sum = 0;
-    let widest = 0;
-    for (let end = start + 1; end < ratios.length; end++) {
+    for (let end = start + 1; end <= ratios.length; end++) {
       sum += ratios[end - 1];
-      widest = Math.max(widest, ratios[end - 1]);
-      const height = (width - gap * (end - start - 1)) / sum;
-      if (height <= 0) break;
-      if (height > heightLimit(start, end) || height * widest > 900) continue;
-      const row = { previous, end, height, cost: previous.cost + cost(height) };
-      // A taller row can win by allowing a larger last row.
-      finish(row);
-      if (!best[end] || row.cost < best[end].cost) best[end] = row;
+      const space = width - gap * (end - start - 1);
+      if (space <= 0) break;
+
+      const last = end === ratios.length;
+      const singleOnPhone = width < 600 && end === start + 1;
+      let height = space / sum;
+      if (!singleOnPhone && height > limit) {
+        if (!last) continue;
+        height = limit;
+      }
+
+      const unused = last ? (space - sum * height) / width : 0;
+      const total = previous.cost + cost(height) + 1.4 * unused ** 2;
+      if (!best[end] || total < best[end].cost)
+        best[end] = { previous, end, height, cost: total };
     }
   }
 
   const rows = [];
-  for (let row = winner; row?.previous; row = row.previous) rows.push(row);
+  for (let row = best[ratios.length]; row?.previous; row = row.previous)
+    rows.push(row);
   return rows.reverse();
 }
 
