@@ -125,7 +125,10 @@ export function setupReader(entries, motion) {
     const words = page.querySelector(".words");
     words.firstElementChild.textContent = tile.dataset.verse;
     turn.append(page);
-    return page;
+    const layer = loadGlow(tile);
+    const background = glow(tile.querySelector("img"), layer);
+    reader.insertBefore(background, turn);
+    return { page, background, layer };
   }
 
   async function load(position, preview) {
@@ -139,7 +142,9 @@ export function setupReader(entries, motion) {
     finished = false;
     save();
     const previous = page;
-    page = preview ?? createPage(tile);
+    const old = reader.querySelectorAll(".glow");
+    const { page: target, background, layer } = preview ?? createPage(tile);
+    page = target;
     page.inert = false;
     const words = page.querySelector(".words");
     hideHint();
@@ -171,10 +176,15 @@ export function setupReader(entries, motion) {
     const thumbnail = tile.querySelector("img");
     const image = new Image();
     image.src = thumbnail.src;
-    const layer = loadGlow(tile);
     setGalleryGlow(layer);
+    const clear = () => {
+      for (const node of old) if (node !== background) node.remove();
+    };
+    if (!preview && motion.matches)
+      background.animate([{ opacity: 0 }, { opacity: 1 }], 620).onfinish =
+        clear;
+    else clear();
     image.alt = thumbnail.alt;
-    const target = page;
     turn.setAttribute("aria-busy", "true");
     let waiting = false;
     turn.onclick = () => {
@@ -200,14 +210,7 @@ export function setupReader(entries, motion) {
     }
     if (target !== page) return;
     target.querySelector(".print").append(image);
-    const old = reader.querySelectorAll(".glow");
-    const background = glow(image, layer);
-    reader.insertBefore(background, turn);
-    const clear = () => old.forEach((node) => node.remove());
-    if (!preview && motion.matches)
-      background.animate([{ opacity: 0 }, { opacity: 1 }], 620).onfinish =
-        clear;
-    else clear();
+    if (!background.hasChildNodes()) background.append(...glow(image).children);
     turn.removeAttribute("aria-busy");
     if (waiting && !closing) showSide(true);
   }
@@ -300,19 +303,22 @@ export function setupReader(entries, motion) {
   next.onclick = () => move(1);
   const cancelSwipe = setupSwipe(reader, motion, (step) => {
     if (!canMove() || index + step < 0) return;
-    const incoming =
-      index + step === selection.length
-        ? epilogue
-        : createPage(catalog.get(selection[index + step]));
+    const current = [page, ...reader.querySelectorAll(".glow")];
+    const tile = catalog.get(selection[index + step]);
+    const preview = tile && createPage(tile);
+    const incoming = preview?.page ?? epilogue;
     incoming.inert = true;
     incoming.classList.add("swiped");
     return {
-      current: [page],
-      incoming: [incoming],
-      commit: () => move(step, incoming),
+      current,
+      incoming: preview ? [incoming, preview.background] : [epilogue],
+      commit: () => move(step, preview),
       discard: () => {
         if (incoming === epilogue) incoming.classList.remove("swiped");
-        else incoming.remove();
+        else {
+          incoming.remove();
+          preview.background.remove();
+        }
       },
     };
   });
