@@ -6,6 +6,7 @@
     "Motifs|Geometry",
     "Colors",
     "Colors|Blue",
+    "Motifs|Reflection",
     "Motifs|Space",
     "People",
     "People|Pair"
@@ -15,6 +16,7 @@
   "topics": [
     "Geometry",
     "Blue",
+    "Reflection",
     "Space",
     "Pair"
   ],
