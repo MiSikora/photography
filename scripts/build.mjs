@@ -11,6 +11,7 @@ import {
 import { dirname, extname, join } from "node:path";
 import { base, mediaOrigin } from "./config.mjs";
 import { cache, glowKey, mediaKey, readCatalog } from "./catalog.mjs";
+import { writeLocales } from "./locales.mjs";
 import { readThemeMap, selectGallery } from "./themes.mjs";
 import {
   renderRedirect,
@@ -82,6 +83,7 @@ async function writeAssets(staging, hasVerse) {
     return name;
   }
 
+  await writeLocales(staging);
   await copyFile(join("public", "favicon.svg"), join(staging, "favicon.svg"));
   const style = await asset("style.css");
   const layout = await asset("layout.js");
@@ -103,7 +105,14 @@ async function writeAssets(staging, hasVerse) {
     ["layout.js", layout],
     ["navigation.js", navigation],
   ]);
-  return { style, layout, gallery, hasVerse, reader: hasVerse && reader };
+  return {
+    style,
+    layout,
+    gallery,
+    language,
+    hasVerse,
+    reader: hasVerse && reader,
+  };
 }
 
 async function writePages(staging, photos, themes, assets) {
@@ -122,9 +131,12 @@ async function writePages(staging, photos, themes, assets) {
   for (const { slug } of themes) {
     const directory = join(staging, "themes", slug);
     await mkdir(directory, { recursive: true });
-    await writeFile(join(directory, "index.html"), renderRedirect(slug));
+    await writeFile(join(directory, "index.html"), renderRedirect({ slug }));
   }
-  await writeFile(join(staging, "404.html"), renderRedirect());
+  await writeFile(
+    join(staging, "404.html"),
+    renderRedirect({ language: assets.language }),
+  );
 }
 
 export async function build({

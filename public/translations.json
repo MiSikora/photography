@@ -1,0 +1,83 @@
+{
+  "gallery_title": { "pl": "Fotografia", "en": "Photography" },
+  "gallery_all": { "pl": "Wszystkie", "en": "All photos" },
+  "gallery_themes": { "pl": "Tematy", "en": "Themes" },
+  "gallery_empty": { "pl": "Nie ma jeszcze zdjęć.", "en": "No photos yet." },
+  "gallery_load_error": {
+    "pl": "Nie udało się wczytać galerii",
+    "en": "Cannot load gallery"
+  },
+  "photo_number": {
+    "pl": "Zdjęcie {index} z {total}",
+    "en": "Photo {index} of {total}"
+  },
+  "viewer_title": { "pl": "Przeglądarka zdjęć", "en": "Photo viewer" },
+  "viewer_copy_link": {
+    "pl": "Kopiuj link do zdjęcia",
+    "en": "Copy photo link"
+  },
+  "viewer_link_copied": { "pl": "Skopiowano link", "en": "Link copied" },
+  "viewer_close": { "pl": "Zamknij przeglądarkę zdjęć", "en": "Close viewer" },
+  "viewer_previous": { "pl": "Poprzednie zdjęcie", "en": "Previous photo" },
+  "viewer_next": { "pl": "Następne zdjęcie", "en": "Next photo" },
+  "viewer_read_poem": { "pl": "Przeczytaj wiersz", "en": "Read poem" },
+  "posy_close": { "pl": "Zamknij", "en": "Close" },
+  "posy_poems": { "pl": "Wiersze", "en": "Poems" },
+  "posy_previous_poem": { "pl": "Poprzedni wiersz", "en": "Previous poem" },
+  "posy_next_poem": { "pl": "Następny wiersz", "en": "Next poem" },
+  "posy_read_again": { "pl": "Przeczytaj ponownie", "en": "Read again" },
+  "posy_reveal": { "pl": "Pokaż zdjęcie", "en": "Reveal photograph" },
+  "posy_finish": { "pl": "Zakończ czytanie", "en": "Finish reading" },
+  "posy_hint": { "pl": "dotknij mnie", "en": "touch me" },
+  "posy_next": { "pl": "kolejne pięć", "en": "another five" },
+  "posy_retry": {
+    "pl": "Spróbuj ponownie wczytać zdjęcie",
+    "en": "Retry photograph"
+  },
+  "posy_unavailable": {
+    "pl": "Zdjęcie niedostępne. Dotknij, aby spróbować ponownie.",
+    "en": "Photo unavailable. Tap to retry."
+  },
+  "not_found_title": { "pl": "Nie znaleziono", "en": "Not found" },
+  "not_found_heading": {
+    "pl": "Nie znaleziono strony",
+    "en": "Page not found"
+  },
+  "group_motifs": { "pl": "Motywy", "en": "Motifs" },
+  "group_people": { "pl": "Ludzie", "en": "People" },
+  "group_colors": { "pl": "Kolory", "en": "Colors" },
+  "theme_blur": { "pl": "Rozmycie", "en": "Blur" },
+  "theme_match": { "pl": "Zbieżność", "en": "Match" },
+  "theme_dream": { "pl": "Sen", "en": "Dream" },
+  "theme_frame": { "pl": "Rama", "en": "Frame" },
+  "theme_geometry": { "pl": "Geometria", "en": "Geometry" },
+  "theme_nightlife": { "pl": "Nocne życie", "en": "Nightlife" },
+  "theme_reflection": { "pl": "Odbicie", "en": "Reflection" },
+  "theme_repetition": { "pl": "Powtórzenie", "en": "Repetition" },
+  "theme_shadow": { "pl": "Cień", "en": "Shadow" },
+  "theme_silhouette": { "pl": "Sylwetka", "en": "Silhouette" },
+  "theme_space": { "pl": "Przestrzeń", "en": "Space" },
+  "theme_crowd": { "pl": "Tłum", "en": "Crowd" },
+  "theme_gesture": { "pl": "Gest", "en": "Gesture" },
+  "theme_glimpse": { "pl": "Mgnienie", "en": "Glimpse" },
+  "theme_group": { "pl": "Grupa", "en": "Group" },
+  "theme_pair": { "pl": "Para", "en": "Pair" },
+  "theme_solo": { "pl": "Solo", "en": "Solo" },
+  "theme_trace": { "pl": "Ślad", "en": "Trace" },
+  "theme_b_w": { "pl": "Czerń i biel", "en": "B&W" },
+  "theme_black": { "pl": "Czerń", "en": "Black" },
+  "theme_blue": { "pl": "Błękit", "en": "Blue" },
+  "theme_brown": { "pl": "Brąz", "en": "Brown" },
+  "theme_green": { "pl": "Zieleń", "en": "Green" },
+  "theme_orange": { "pl": "Pomarańcz", "en": "Orange" },
+  "theme_pink": { "pl": "Róż", "en": "Pink" },
+  "theme_purple": { "pl": "Fiolet", "en": "Purple" },
+  "theme_red": { "pl": "Czerwień", "en": "Red" },
+  "theme_white": { "pl": "Biel", "en": "White" },
+  "theme_yellow": { "pl": "Żółć", "en": "Yellow" },
+  "group_color": { "pl": "Kolor", "en": "Color" },
+  "group_shape": { "pl": "Kształt", "en": "Shape" },
+  "theme_circles": { "pl": "Koła", "en": "Circles" },
+  "theme_lines": { "pl": "Linie", "en": "Lines" },
+  "theme_squares": { "pl": "Kwadraty", "en": "Squares" }
+}

@@ -1,6 +1,6 @@
 import { createEye } from "./eye.js";
 import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
-import { translate } from "./language.js";
+import { localize } from "./language.js";
 import { setupSwipe } from "./navigation.js";
 
 const readingKey = "photography.beforeYouSee.reading";
@@ -84,7 +84,7 @@ export function setupReader(entries, motion) {
 
   const hint = document.createElement("strong");
   hint.lang = document.documentElement.lang;
-  hint.textContent = translate("touch me");
+  hint.textContent = localize("posy_hint");
   const storageKey = "photography.beforeYouSee.revealed";
   let discovered = false;
   let hintTimer;
@@ -111,7 +111,7 @@ export function setupReader(entries, motion) {
     page.classList.toggle("revealed", revealed);
     turn.setAttribute(
       "aria-label",
-      translate(revealed ? "Read again" : "Reveal photograph"),
+      localize(revealed ? "posy_read_again" : "posy_reveal"),
     );
     reading.lang = revealed ? document.documentElement.lang : "pl";
     reading.textContent = revealed
@@ -172,8 +172,8 @@ export function setupReader(entries, motion) {
     back.disabled = index === 0;
     next.setAttribute(
       "aria-label",
-      translate(
-        index === selection.length - 1 ? "Finish reading" : "Next poem",
+      localize(
+        index === selection.length - 1 ? "posy_finish" : "posy_next_poem",
       ),
     );
     turn.focus({ preventScroll: true });
@@ -204,11 +204,11 @@ export function setupReader(entries, motion) {
       if (target !== page) return;
       turn.removeAttribute("aria-busy");
       hideHint();
-      turn.setAttribute("aria-label", translate("Retry photograph"));
+      turn.setAttribute("aria-label", localize("posy_retry"));
       turn.onclick = () => load(index);
       const error = document.createElement("span");
       error.lang = document.documentElement.lang;
-      error.textContent = translate("Photo unavailable. Tap to retry.");
+      error.textContent = localize("posy_unavailable");
       target.querySelector(".leaf").append(error);
       reading.append(error.cloneNode(true));
       return;

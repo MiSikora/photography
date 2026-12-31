@@ -1,8 +1,9 @@
 import { eyeFrames } from "../public/eye.js";
-import { polish } from "../public/language.js";
+import translations from "../public/translations.json" with { type: "json" };
+import { slugify } from "./catalog.mjs";
+import { localeUrls } from "./locales.mjs";
 import { base } from "./config.mjs";
 
-const title = "Photography";
 const faviconLink = `<link rel="icon" type="image/svg+xml" sizes="any" href="${base}/favicon.svg">`;
 
 const entities = {
@@ -15,6 +16,23 @@ const entities = {
 
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (char) => entities[char]);
+}
+
+function label(key, withTitle = false) {
+  const text = escapeHtml(translations[key].en);
+  const title = withTitle
+    ? ` data-localize-title="${key}" title="${text}"`
+    : "";
+  return `data-localize-label="${key}" aria-label="${text}"${title}`;
+}
+
+// Custom Lightroom keywords can be shown before a translation is added.
+function themeText(prefix, slug, name) {
+  const key = prefix + "_" + slug.replaceAll("-", "_");
+  return {
+    attribute: translations[key] ? ` data-localize="${key}"` : "",
+    text: escapeHtml(translations[key]?.en ?? name),
+  };
 }
 
 function svg(content, size) {
@@ -37,7 +55,11 @@ function renderTile(photo, index, total) {
   const verse = photo.verse?.trim()
     ? ` data-verse="${escapeHtml(photo.verse)}"`
     : "";
-  const alt = photo.alt || `Photo ${index + 1} of ${total}`;
+  const alt =
+    photo.alt ||
+    translations.photo_number.en
+      .replace("{index}", index + 1)
+      .replace("{total}", total);
   const srcset = variants
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
@@ -50,10 +72,10 @@ function renderTile(photo, index, total) {
 
 function renderLinks(items) {
   return items
-    .map(
-      ({ name, slug, ids }) =>
-        `<a href="${base}/?theme=${slug}" data-translate data-theme="${slug}" data-photos="${ids.join(" ")}">${escapeHtml(name)}</a>`,
-    )
+    .map(({ name, slug, ids }) => {
+      const { attribute, text } = themeText("theme", slug, name);
+      return `<a href="${base}/?theme=${slug}" data-theme="${slug}" data-photos="${ids.join(" ")}"${attribute}>${text}</a>`;
+    })
     .join("\n");
 }
 
@@ -71,8 +93,9 @@ function renderThemes(themes, hasVerse) {
     const buttons = [];
     for (const [name, items] of groups) {
       const id = "themes-" + buttons.length;
+      const { attribute, text } = themeText("group", slugify(name), name);
       buttons.push(
-        `<button data-translate aria-expanded="false" aria-controls="${id}">${escapeHtml(name)}<span></span></button>`,
+        `<button aria-expanded="false" aria-controls="${id}"${attribute}>${text}<span></span></button>`,
       );
       panels.push(
         `<div class="theme-panel" id="${id}" hidden>${renderLinks(items)}</div>`,
@@ -81,23 +104,17 @@ function renderThemes(themes, hasVerse) {
     rail = buttons.join("\n");
   }
 
-  return `<nav class="themes" aria-label="Themes">
- <a data-translate class="all" href="${base}/" aria-current="page">All photos</a>
+  return `<nav class="themes" ${label("gallery_themes")}>
+ <a data-localize="gallery_all" class="all" href="${base}/" aria-current="page">${escapeHtml(translations.gallery_all.en)}</a>
  <div class="theme-rail">${rail}</div>
  ${panels.join("\n")}
  ${hasVerse ? `<button class="verse-entry" title="Posy" aria-label="Posy" aria-haspopup="dialog">${svg(eyeFrames.at(-1), 25)}</button>` : ""}
  </nav>`;
 }
 
-function renderTitle(text) {
-  return `<title>${text}</title>
-  <script>
-    const root = document.documentElement;
-    const requested = new URLSearchParams(location.search).get("lang");
-    if (requested === "pl" || requested === "en") root.dataset.language = requested;
-    root.lang = root.dataset.language || (/^pl(-|$)/i.test(navigator.language) ? "pl" : "en");
-    if (root.lang === "pl") document.title = "${polish[text]}";
-  </script>
+function renderTitle(key) {
+  return `<title data-localize="${key}">${escapeHtml(translations[key].en)}</title>
+  <script type="application/json" id="locales">${JSON.stringify(localeUrls)}</script>
   ${faviconLink}`;
 }
 
@@ -115,18 +132,22 @@ export function renderPage(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  ${renderTitle(title)}
+  ${renderTitle("gallery_title")}
   <link rel="stylesheet" href="${base}/${style}">
+  <link rel="modulepreload" href="${base}/${gallery}">
   <link rel="modulepreload" href="${base}/${layout}">
   ${reader ? `<link rel="modulepreload" href="${base}/${reader}">` : ""}
   <script>
     // Keep the fallback grid out of the first frame while the modules load.
     document.documentElement.classList.add("preparing");
-    document.addEventListener("DOMContentLoaded", () => {
-      document.documentElement.classList.remove("preparing");
-    });
   </script>
-  <script type="module" src="${base}/${gallery}"></script>
+  <script type="module">
+    try {
+      await import("${base}/${gallery}");
+    } finally {
+      document.documentElement.classList.remove("preparing");
+    }
+  </script>
 </head>
 <body>
 ${body}
@@ -140,12 +161,12 @@ function renderReader() {
     <button class="turn" autofocus aria-describedby="reading"></button>
     <span id="reading" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
     <button class="epilogue leaf" inert>
-      <span data-translate>another five</span>
+      <span data-localize="posy_next">${escapeHtml(translations.posy_next.en)}</span>
     </button>
-    <button class="leave" aria-label="Close">${close}</button>
-    <nav aria-label="Poems">
-      <button aria-label="Previous poem">${previous}</button>
-      <button aria-label="Next poem">${next}</button>
+    <button class="leave" ${label("posy_close")}>${close}</button>
+    <nav ${label("posy_poems")}>
+      <button ${label("posy_previous_poem")}>${previous}</button>
+      <button ${label("posy_next_poem")}>${next}</button>
     </nav>
   </dialog>`;
 }
@@ -157,20 +178,20 @@ export function renderGallery({ photos, themes }, hasVerse) {
 
   return `  ${renderThemes(themes, hasVerse)}
   <main class="frame">
-    <h1 data-translate class="visually-hidden">${title}</h1>
-    ${tiles ? `<div class="gallery">${tiles}</div>` : '<p data-translate class="empty">No photos yet.</p>'}
+    <h1 data-localize="gallery_title" class="visually-hidden">${escapeHtml(translations.gallery_title.en)}</h1>
+    ${tiles ? `<div class="gallery">${tiles}</div>` : `<p data-localize="gallery_empty" class="empty">${escapeHtml(translations.gallery_empty.en)}</p>`}
   </main>
   ${
     tiles
-      ? `<dialog class="viewer" aria-label="Photo viewer">
-    <button class="copy" type="button" aria-label="Copy photo link" title="Copy photo link">
+      ? `<dialog class="viewer" ${label("viewer_title")}>
+    <button class="copy" type="button" ${label("viewer_copy_link", true)}>
       ${icon("M10 7l3-3a5 5 0 0 1 7 7l-3 3M14 17l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8")}
     </button>
     <span class="copy-status" role="status"></span>
-    <button class="close" type="button" aria-label="Close viewer" autofocus>${close}</button>
-    <button class="previous" type="button" aria-label="Previous photo">${previous}</button>
-    <button class="read-poem" type="button" aria-label="Read poem" disabled>${svg(eyeFrames[0], 25)}</button>
-    <button class="next" type="button" aria-label="Next photo">${next}</button>
+    <button class="close" type="button" ${label("viewer_close")} autofocus>${close}</button>
+    <button class="previous" type="button" ${label("viewer_previous")}>${previous}</button>
+    <button class="read-poem" type="button" ${label("viewer_read_poem")} disabled>${svg(eyeFrames[0], 25)}</button>
+    <button class="next" type="button" ${label("viewer_next")}>${next}</button>
   </dialog>
   ${hasVerse ? renderReader() : ""}`
       : ""
@@ -184,7 +205,7 @@ export function renderPhotoPage(photo, { style, gallery }, fragment) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  ${renderTitle(title)}
+  ${renderTitle("gallery_title")}
   <link rel="canonical" href="https://mehow.io${base}/${photo.id}">
   <meta property="og:image" content="${src}">
   <link rel="stylesheet" href="${base}/${style}">
@@ -193,41 +214,49 @@ export function renderPhotoPage(photo, { style, gallery }, fragment) {
 </head>
 <body>
   <a class="photo-entry" data-gallery="${base}/${fragment}" href="${base}/">
-    <img src="${src}" alt="${escapeHtml(photo.alt || title)}" fetchpriority="high">
+    <img src="${src}" alt="${escapeHtml(photo.alt || translations.gallery_title.en)}"${photo.alt ? "" : " data-entry-alt"} fetchpriority="high">
   </a>
-  ${photo.alt ? "" : '<script>document.querySelector(".photo-entry img").alt = document.title;</script>'}
 </body>
 </html>
 `;
 }
 
-export function renderRedirect(slug) {
+export function renderRedirect({ slug, language } = {}) {
   const url = slug ? `${base}/?theme=${slug}` : `${base}/`;
-  const redirect = slug
-    ? "location.replace(link.href);"
-    : `const path = location.pathname;
-    if (path.startsWith("${base}/themes/") && /^[a-z0-9-]+[/]?$/.test(path.slice("${base}/themes/".length))) location.replace(link.href);`;
+  const linkKey = slug ? "gallery_title" : "gallery_all";
+  const redirect = `const url = new URL(document.querySelector("a").href);
+      const lang = new URLSearchParams(location.search).get("lang");
+      if (lang) url.searchParams.set("lang", lang);
+      location.replace(url);`;
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  ${renderTitle(slug ? title : "Not found")}
+  ${renderTitle(slug ? "gallery_title" : "not_found_title")}
   ${slug ? `<noscript><meta http-equiv="refresh" content="0;url=${url}"></noscript>` : ""}
 </head>
 <body>
-  ${slug ? "" : "<h1>Page not found</h1>"}
-  <a href="${url}">${slug ? title : "All photos"}</a>
-  <script>
-    const link = document.querySelector("a");
-    if (root.dataset.language) link.search += (link.search ? "&" : "?") + "lang=" + root.dataset.language;
-    if (root.lang === "pl") {
-      link.textContent = "${polish[slug ? title : "All photos"]}";
-      const heading = document.querySelector("h1");
-      if (heading) heading.textContent = "${polish["Page not found"]}";
+  ${slug ? "" : `<h1 data-localize="not_found_heading">${escapeHtml(translations.not_found_heading.en)}</h1>`}
+  <a data-localize="${linkKey}" href="${url}">${escapeHtml(translations[linkKey].en)}</a>
+  ${
+    slug
+      ? `<script>${redirect}</script>`
+      : `<script type="module">
+    const path = location.pathname;
+    if (path.startsWith("${base}/themes/") && /^[a-z0-9-]+[/]?$/.test(path.slice("${base}/themes/".length))) {
+      ${redirect}
+    } else {
+      document.body.hidden = true;
+      try {
+        const { localizePage } = await import("${base}/${language}");
+        localizePage(document);
+      } finally {
+        document.body.hidden = false;
+      }
     }
-    ${redirect}
-  </script>
+  </script>`
+  }
 </body>
 </html>`;
 }
