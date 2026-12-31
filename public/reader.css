@@ -146,8 +146,7 @@
   outline: none;
 }
 .epilogue:focus-visible > span {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  font-weight: 600;
 }
 .epilogue[inert] {
   transition: none;
