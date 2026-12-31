@@ -480,6 +480,13 @@ function setupViewer() {
   dialog.addEventListener("keydown", (event) => {
     // A second Escape can trigger a non-cancelable dialog cancel event.
     if (event.key === "Escape") return dismiss(event);
+    if (event.key === " ") {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (history.state?.poem) return history.back();
+      return readPoem();
+    }
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     if (event.key === "ArrowLeft") showPrevious();
