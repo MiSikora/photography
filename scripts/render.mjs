@@ -127,23 +127,10 @@ function renderReader() {
   return `<dialog class="reader" aria-label="Posy" closedby="none">
     <button class="turn" autofocus aria-describedby="reading"></button>
     <span id="reading" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
-    <section class="epilogue leaf" lang="en" tabindex="-1" aria-labelledby="posy" inert>
-      <div>
-        <dfn id="posy">posy</dfn>
-        <span lang="en">
-          <small>noun · archaic</small>
-          a short verse of love<br>engraved on the inner curve<br>of a golden ring
-        </span>
-        <span lang="pl">
-          <small>rzeczownik · archaizm</small>
-          wiersz o miłości<br>wyryty po wewnętrznej<br>stronie obrączki
-        </span>
-      </div>
-      <button class="restart">
-        <span lang="pl">kolejne dziesięć</span>
-        <span lang="en">another ten</span>
-      </button>
-    </section>
+    <button class="epilogue leaf" inert>
+      <span lang="pl">kolejne pięć</span>
+      <span lang="en">another five</span>
+    </button>
     <button class="leave" aria-label="Close">${close}</button>
     <nav aria-label="Poems">
       <button aria-label="Previous poem">${previous}</button>

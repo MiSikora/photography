@@ -4,7 +4,7 @@ import { setupSwipe } from "./navigation.js";
 
 const readingKey = "photography.beforeYouSee.reading";
 
-const readingSize = 10;
+const readingSize = 5;
 
 function fillReading(ids, reading, seen, previous) {
   const size = Math.min(readingSize, ids.length);
@@ -46,7 +46,11 @@ export function setupReader(entries, motion) {
       ? [...new Set(list)].filter((id) => catalog.has(id))
       : [];
   }
-  let selection = validIds(saved?.selection).slice(0, readingSize);
+  // Keep the group containing the current photo when resuming a longer reading.
+  const resumed = validIds(saved?.selection);
+  const position = Math.max(0, resumed.indexOf(saved?.current));
+  const start = position - (position % readingSize);
+  let selection = resumed.slice(start, start + readingSize);
   const seen = new Set(validIds(saved?.seen));
   fillReading(ids, selection, seen, []);
 
@@ -58,7 +62,7 @@ export function setupReader(entries, motion) {
   const leave = reader.querySelector(".leave");
   const nav = reader.querySelector("nav");
   const [back, next] = nav.querySelectorAll("button");
-  let index = Math.max(0, selection.indexOf(saved?.current));
+  let index = position - start;
   let finished = saved?.finished && selection.includes(saved.current);
   function save() {
     try {

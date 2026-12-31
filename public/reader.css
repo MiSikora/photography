@@ -111,7 +111,7 @@
   letter-spacing: -0.025em;
   opacity: 0.88;
 }
-.leaf > span:not(.words) {
+.page .leaf > span:not(.words) {
   font:
     1rem system-ui,
     sans-serif;
@@ -140,11 +140,14 @@
   opacity: 1;
 }
 .reader .epilogue {
-  cursor: pointer;
+  padding: 0;
   background: #0c0c0c;
-  text-align: center;
   white-space: normal;
   outline: none;
+}
+.epilogue:focus-visible > span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .epilogue[inert] {
   transition: none;
@@ -152,36 +155,8 @@
 .epilogue[inert]:not(.swiped) {
   opacity: 0;
 }
-.epilogue > div {
-  font-size: min(1em, 6.9vw);
-}
-.epilogue dfn {
-  font-size: 1.15em;
-}
-.epilogue small {
-  display: block;
-  margin: 0.3em 0 2.2em;
-  font-size: max(15px, 0.46em);
-  letter-spacing: 0.02em;
-  opacity: 0.65;
-}
 .reader .epilogue:not([inert]) ~ nav {
   display: none;
-}
-.reader .restart {
-  position: absolute;
-  bottom: calc(var(--foot) + 10px);
-  min-height: 44px;
-  padding: 0 14px;
-  font: inherit;
-  font-size: clamp(19px, 1.6vw, 24px);
-  letter-spacing: inherit;
-  opacity: 0.75;
-}
-.reader .restart:is(:hover, :focus-visible) {
-  outline: none;
-  opacity: 1;
-  font-weight: 600;
 }
 .reader .leave,
 .reader nav button {
@@ -242,22 +217,21 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .epilogue:not([inert], .swiped) > div {
-    animation: ink 1100ms 330ms ease-out backwards;
-  }
   .reader .leave {
     transition: opacity 300ms ease;
   }
   .words {
     --hint-duration: 900ms;
   }
-  .reader .words > span {
+  .reader .words > span,
+  .epilogue > span {
     /* Keep WebKit from switching text rasterization when scaling begins. */
     --rest-scale: 1.0001;
     transform: scale(var(--rest-scale));
   }
+  .epilogue:not([inert]) > span:not([hidden]),
   .words:has(strong) > span {
-    animation: breathe 6s var(--hint-duration) ease-in-out infinite;
+    animation: breathe 6s var(--hint-duration, 0s) ease-in-out infinite;
   }
   @keyframes breathe {
     36% {
