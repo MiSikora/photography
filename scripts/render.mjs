@@ -160,9 +160,12 @@ function renderReader() {
   return `<dialog class="reader" aria-label="Posy" closedby="none">
     <button class="turn" autofocus aria-describedby="reading"></button>
     <span id="reading" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
-    <button class="epilogue leaf" inert>
-      <span data-localize="posy_next">${escapeHtml(translations.posy_next.en)}</span>
-    </button>
+    <div class="epilogue leaf" inert>
+      <div>
+        <button data-localize="posy_next">${escapeHtml(translations.posy_next.en)}</button>
+        <button data-localize="posy_end">${escapeHtml(translations.posy_end.en)}</button>
+      </div>
+    </div>
     <button class="leave" ${label("posy_close")}>${close}</button>
     <nav ${label("posy_poems")}>
       <button ${label("posy_previous_poem")}>${previous}</button>

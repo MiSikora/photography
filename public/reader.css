@@ -145,7 +145,25 @@
   white-space: normal;
   outline: none;
 }
-.epilogue:focus-visible > span {
+.epilogue > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+}
+.epilogue button {
+  outline: none;
+  font: inherit;
+  letter-spacing: inherit;
+  min-height: 44px;
+}
+.epilogue button:last-child {
+  font-size: 0.65em;
+  opacity: 0.75;
+}
+.epilogue button:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.epilogue button:focus-visible {
   font-weight: 600;
 }
 .epilogue[inert] {
@@ -223,12 +241,12 @@
     --hint-duration: 900ms;
   }
   .reader .words > span,
-  .epilogue > span {
+  .epilogue button:first-child {
     /* Keep WebKit from switching text rasterization when scaling begins. */
     --rest-scale: 1.0001;
     transform: scale(var(--rest-scale));
   }
-  .epilogue:not([inert]) > span,
+  .epilogue:not([inert]) button:first-child,
   .words:has(strong) > span {
     animation: breathe 6s var(--hint-duration, 0s) ease-in-out infinite;
   }

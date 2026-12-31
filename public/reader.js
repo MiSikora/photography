@@ -60,6 +60,7 @@ export function setupReader(entries, motion) {
   const turn = reader.querySelector(".turn");
   const reading = reader.querySelector("#reading");
   const epilogue = reader.querySelector(".epilogue");
+  const [more, exit] = epilogue.querySelectorAll("button");
   const leave = reader.querySelector(".leave");
   const nav = reader.querySelector("nav");
   const [back, next] = nav.querySelectorAll("button");
@@ -293,10 +294,11 @@ export function setupReader(entries, motion) {
     hideHint();
     turn.inert = true;
     epilogue.inert = false;
-    epilogue.focus({ preventScroll: true });
+    more.focus({ preventScroll: true });
   }
 
-  epilogue.onclick = () => {
+  exit.onclick = () => leave.click();
+  more.onclick = () => {
     if (closing || epilogue.inert) return;
     const previous = selection;
     selection = [];
