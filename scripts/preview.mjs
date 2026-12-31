@@ -39,11 +39,10 @@ watch(values.demo ? "demo" : ".", (_, file) => {
 
 createServer(async (request, response) => {
   try {
-    const pathname = decodeURIComponent(
-      new URL(request.url, "http://localhost").pathname,
-    );
+    const url = new URL(request.url, "http://localhost");
+    const pathname = decodeURIComponent(url.pathname);
     if (pathname === "/" || pathname === base) {
-      response.writeHead(302, { Location: `${base}/` }).end();
+      response.writeHead(302, { Location: `${base}/${url.search}` }).end();
       return;
     }
     if (!pathname.startsWith(`${base}/`)) throw new Error("Outside gallery");
@@ -52,7 +51,9 @@ createServer(async (request, response) => {
       throw new Error("Outside gallery");
     if ((await stat(file)).isDirectory()) {
       if (!pathname.endsWith("/")) {
-        response.writeHead(301, { Location: `${encodeURI(pathname)}/` }).end();
+        response
+          .writeHead(301, { Location: `${url.pathname}/${url.search}` })
+          .end();
         return;
       }
       file = join(file, "index.html");

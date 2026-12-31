@@ -68,7 +68,8 @@ button:focus-visible > svg {
 
 /* Theme navigation */
 
-.preparing .themes {
+.preparing .themes,
+.preparing .empty {
   visibility: hidden;
 }
 
@@ -233,6 +234,21 @@ button:focus-visible > svg {
 
   .theme-panel {
     column-gap: 6px;
+  }
+}
+
+@media (max-width: 359px) {
+  .themes:lang(pl) .all {
+    padding-inline: 5px;
+  }
+
+  .themes:lang(pl) .verse-entry {
+    margin: 0;
+  }
+
+  .themes:lang(pl) .theme-rail,
+  .themes:lang(pl) .theme-rail button {
+    padding-inline: 4px;
   }
 }
 

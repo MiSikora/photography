@@ -1,5 +1,6 @@
 import { createEye } from "./eye.js";
 import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
+import { translate } from "./language.js";
 import { setupSwipe } from "./navigation.js";
 
 const readingKey = "photography.beforeYouSee.reading";
@@ -82,10 +83,8 @@ export function setupReader(entries, motion) {
   createEye(entry, motion, { blink: true });
 
   const hint = document.createElement("strong");
-  hint.lang = /^pl(-|$)/i.test(navigator.language) ? "pl" : "en";
-  hint.textContent = hint.lang === "pl" ? "dotknij mnie" : "touch me";
-  for (const text of epilogue.querySelectorAll("span[lang]"))
-    text.hidden = text.lang !== hint.lang;
+  hint.lang = document.documentElement.lang;
+  hint.textContent = translate("touch me");
   const storageKey = "photography.beforeYouSee.revealed";
   let discovered = false;
   let hintTimer;
@@ -112,9 +111,9 @@ export function setupReader(entries, motion) {
     page.classList.toggle("revealed", revealed);
     turn.setAttribute(
       "aria-label",
-      revealed ? "Read again" : "Reveal photograph",
+      translate(revealed ? "Read again" : "Reveal photograph"),
     );
-    reading.lang = revealed ? "en" : "pl";
+    reading.lang = revealed ? document.documentElement.lang : "pl";
     reading.textContent = revealed
       ? page.querySelector("img").alt
       : catalog.get(selection[index]).dataset.verse;
@@ -173,7 +172,9 @@ export function setupReader(entries, motion) {
     back.disabled = index === 0;
     next.setAttribute(
       "aria-label",
-      index === selection.length - 1 ? "Read epilogue" : "Next poem",
+      translate(
+        index === selection.length - 1 ? "Finish reading" : "Next poem",
+      ),
     );
     turn.focus({ preventScroll: true });
 
@@ -203,11 +204,11 @@ export function setupReader(entries, motion) {
       if (target !== page) return;
       turn.removeAttribute("aria-busy");
       hideHint();
-      turn.setAttribute("aria-label", "Retry photograph");
+      turn.setAttribute("aria-label", translate("Retry photograph"));
       turn.onclick = () => load(index);
       const error = document.createElement("span");
-      error.lang = "en";
-      error.textContent = "Photo unavailable. Tap to retry.";
+      error.lang = document.documentElement.lang;
+      error.textContent = translate("Photo unavailable. Tap to retry.");
       target.querySelector(".leaf").append(error);
       reading.append(error.cloneNode(true));
       return;

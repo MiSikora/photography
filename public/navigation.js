@@ -108,6 +108,8 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
   const favicon = document.head.querySelector('link[rel="icon"]');
   const photos = new Map(tiles.map((tile) => [tile.dataset.photo, tile]));
   const home = new URL(".", import.meta.url);
+  const override = document.documentElement.dataset.language;
+  if (override) home.searchParams.set("lang", override);
   const members = new Map(
     links.map((link) => [
       link,

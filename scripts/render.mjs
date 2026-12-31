@@ -1,8 +1,9 @@
 import { eyeFrames } from "../public/eye.js";
+import { polish } from "../public/language.js";
 import { base } from "./config.mjs";
 
 const title = "Photography";
-export const faviconLink = `<link rel="icon" type="image/svg+xml" sizes="any" href="${base}/favicon.svg">`;
+const faviconLink = `<link rel="icon" type="image/svg+xml" sizes="any" href="${base}/favicon.svg">`;
 
 const entities = {
   "&": "&amp;",
@@ -43,7 +44,7 @@ function renderTile(photo, index, total) {
   return `<a class="tile" data-photo="${escapeHtml(photo.id)}"${verse}${glow} href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
       <img src="${src}" srcset="${escapeHtml(srcset)}"
         sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
-        alt="${escapeHtml(alt)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
+        alt="${escapeHtml(alt)}"${photo.alt ? "" : " data-numbered"} loading="${index < 3 ? "eager" : "lazy"}" decoding="async">
     </a>`;
 }
 
@@ -51,7 +52,7 @@ function renderLinks(items) {
   return items
     .map(
       ({ name, slug, ids }) =>
-        `<a href="${base}/?theme=${slug}" data-theme="${slug}" data-photos="${ids.join(" ")}">${escapeHtml(name)}</a>`,
+        `<a href="${base}/?theme=${slug}" data-translate data-theme="${slug}" data-photos="${ids.join(" ")}">${escapeHtml(name)}</a>`,
     )
     .join("\n");
 }
@@ -71,7 +72,7 @@ function renderThemes(themes, hasVerse) {
     for (const [name, items] of groups) {
       const id = "themes-" + buttons.length;
       buttons.push(
-        `<button aria-expanded="false" aria-controls="${id}">${escapeHtml(name)}<span></span></button>`,
+        `<button data-translate aria-expanded="false" aria-controls="${id}">${escapeHtml(name)}<span></span></button>`,
       );
       panels.push(
         `<div class="theme-panel" id="${id}" hidden>${renderLinks(items)}</div>`,
@@ -81,11 +82,23 @@ function renderThemes(themes, hasVerse) {
   }
 
   return `<nav class="themes" aria-label="Themes">
- <a class="all" href="${base}/" aria-current="page">All photos</a>
+ <a data-translate class="all" href="${base}/" aria-current="page">All photos</a>
  <div class="theme-rail">${rail}</div>
  ${panels.join("\n")}
  ${hasVerse ? `<button class="verse-entry" title="Posy" aria-label="Posy" aria-haspopup="dialog">${svg(eyeFrames.at(-1), 25)}</button>` : ""}
  </nav>`;
+}
+
+function renderTitle(text) {
+  return `<title>${text}</title>
+  <script>
+    const root = document.documentElement;
+    const requested = new URLSearchParams(location.search).get("lang");
+    if (requested === "pl" || requested === "en") root.dataset.language = requested;
+    root.lang = root.dataset.language || (/^pl(-|$)/i.test(navigator.language) ? "pl" : "en");
+    if (root.lang === "pl") document.title = "${polish[text]}";
+  </script>
+  ${faviconLink}`;
 }
 
 export function renderPage(
@@ -102,8 +115,7 @@ export function renderPage(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-  ${faviconLink}
+  ${renderTitle(title)}
   <link rel="stylesheet" href="${base}/${style}">
   <link rel="modulepreload" href="${base}/${layout}">
   ${reader ? `<link rel="modulepreload" href="${base}/${reader}">` : ""}
@@ -128,8 +140,7 @@ function renderReader() {
     <button class="turn" autofocus aria-describedby="reading"></button>
     <span id="reading" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
     <button class="epilogue leaf" inert>
-      <span lang="pl">kolejne pięć</span>
-      <span lang="en">another five</span>
+      <span data-translate>another five</span>
     </button>
     <button class="leave" aria-label="Close">${close}</button>
     <nav aria-label="Poems">
@@ -146,8 +157,8 @@ export function renderGallery({ photos, themes }, hasVerse) {
 
   return `  ${renderThemes(themes, hasVerse)}
   <main class="frame">
-    <h1 class="visually-hidden">${title}</h1>
-    ${tiles ? `<div class="gallery">${tiles}</div>` : '<p class="empty">No photos yet.</p>'}
+    <h1 data-translate class="visually-hidden">${title}</h1>
+    ${tiles ? `<div class="gallery">${tiles}</div>` : '<p data-translate class="empty">No photos yet.</p>'}
   </main>
   ${
     tiles
@@ -173,8 +184,7 @@ export function renderPhotoPage(photo, { style, gallery }, fragment) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-  ${faviconLink}
+  ${renderTitle(title)}
   <link rel="canonical" href="https://mehow.io${base}/${photo.id}">
   <meta property="og:image" content="${src}">
   <link rel="stylesheet" href="${base}/${style}">
@@ -185,7 +195,39 @@ export function renderPhotoPage(photo, { style, gallery }, fragment) {
   <a class="photo-entry" data-gallery="${base}/${fragment}" href="${base}/">
     <img src="${src}" alt="${escapeHtml(photo.alt || title)}" fetchpriority="high">
   </a>
+  ${photo.alt ? "" : '<script>document.querySelector(".photo-entry img").alt = document.title;</script>'}
 </body>
 </html>
 `;
+}
+
+export function renderRedirect(slug) {
+  const url = slug ? `${base}/?theme=${slug}` : `${base}/`;
+  const redirect = slug
+    ? "location.replace(link.href);"
+    : `const path = location.pathname;
+    if (path.startsWith("${base}/themes/") && /^[a-z0-9-]+[/]?$/.test(path.slice("${base}/themes/".length))) location.replace(link.href);`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  ${renderTitle(slug ? title : "Not found")}
+  ${slug ? `<noscript><meta http-equiv="refresh" content="0;url=${url}"></noscript>` : ""}
+</head>
+<body>
+  ${slug ? "" : "<h1>Page not found</h1>"}
+  <a href="${url}">${slug ? title : "All photos"}</a>
+  <script>
+    const link = document.querySelector("a");
+    if (root.dataset.language) link.search += (link.search ? "&" : "?") + "lang=" + root.dataset.language;
+    if (root.lang === "pl") {
+      link.textContent = "${polish[slug ? title : "All photos"]}";
+      const heading = document.querySelector("h1");
+      if (heading) heading.textContent = "${polish["Page not found"]}";
+    }
+    ${redirect}
+  </script>
+</body>
+</html>`;
 }

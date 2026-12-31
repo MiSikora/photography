@@ -228,7 +228,7 @@
     --rest-scale: 1.0001;
     transform: scale(var(--rest-scale));
   }
-  .epilogue:not([inert]) > span:not([hidden]),
+  .epilogue:not([inert]) > span,
   .words:has(strong) > span {
     animation: breathe 6s var(--hint-duration, 0s) ease-in-out infinite;
   }

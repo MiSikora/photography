@@ -1,15 +1,18 @@
 import { createEye } from "./eye.js";
 import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
+import { localize, translate } from "./language.js";
 import { layoutPhotos } from "./layout.js";
 import { setupNavigation, isPlainClick, setupSwipe } from "./navigation.js";
 
 // Direct photo visits start with the full image and load the shared grid once.
+localize(document);
 const entry = document.querySelector(".photo-entry");
 if (entry) {
   const response = await fetch(entry.dataset.gallery);
-  if (!response.ok) throw new Error("Cannot load gallery");
+  if (!response.ok) throw new Error(translate("Cannot load gallery"));
   const template = document.createElement("template");
   template.innerHTML = await response.text();
+  localize(template.content);
   entry.replaceWith(template.content);
 }
 
@@ -437,11 +440,12 @@ function setupViewer() {
     try {
       await navigator.clipboard.writeText(link);
       if (current?.href !== link) return;
-      status.textContent = "Link copied";
+      status.textContent = translate("Link copied");
       clearTimeout(feedbackTimer);
       feedbackTimer = setTimeout(() => (status.textContent = ""), 2000);
     } catch {
-      if (current?.href === link) window.prompt("Copy photo link", link);
+      if (current?.href === link)
+        window.prompt(translate("Copy photo link"), link);
     }
   });
 

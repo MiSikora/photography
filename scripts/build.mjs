@@ -13,7 +13,7 @@ import { base, mediaOrigin } from "./config.mjs";
 import { cache, glowKey, mediaKey, readCatalog } from "./catalog.mjs";
 import { readThemeMap, selectGallery } from "./themes.mjs";
 import {
-  faviconLink,
+  renderRedirect,
   renderPage,
   renderGallery,
   renderPhotoPage,
@@ -88,12 +88,15 @@ async function writeAssets(staging, hasVerse) {
   const navigation = await asset("navigation.js");
   const glow = await asset("glow.js");
   const eye = await asset("eye.js");
+  const language = await asset("language.js");
   const reader = await asset("reader.js", [
+    ["language.js", language],
     ["navigation.js", navigation],
     ["glow.js", glow],
     ["eye.js", eye],
   ]);
   const gallery = await asset("gallery.js", [
+    ["language.js", language],
     ["glow.js", glow],
     ["reader.js", reader],
     ["eye.js", eye],
@@ -118,25 +121,10 @@ async function writePages(staging, photos, themes, assets) {
   }
   for (const { slug } of themes) {
     const directory = join(staging, "themes", slug);
-    const url = base + "/?theme=" + slug;
     await mkdir(directory, { recursive: true });
-    await writeFile(
-      join(directory, "index.html"),
-      `<!doctype html><meta charset="utf-8"><title>Photography</title>
-${faviconLink}
-<meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">Photography</a>`,
-    );
+    await writeFile(join(directory, "index.html"), renderRedirect(slug));
   }
-  await writeFile(
-    join(staging, "404.html"),
-    `<!doctype html><meta charset="utf-8"><title>Not found</title>
-${faviconLink}
-<script>
-const path=location.pathname;
-if(path.startsWith("${base}/themes/") && /^[a-z0-9-]+[/]?$/.test(path.slice("${base}/themes/".length)))location.replace("${base}/");
-</script>
-<h1>Page not found</h1><a href="${base}/">All photos</a>`,
-  );
+  await writeFile(join(staging, "404.html"), renderRedirect());
 }
 
 export async function build({
