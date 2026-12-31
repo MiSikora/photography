@@ -24,6 +24,7 @@ const selectPhoto = setupNavigation(allTiles, showTheme, showPhoto);
 if (gallery) {
   for (const tile of allTiles) preparePhoto(tile.querySelector("img"));
   window.addEventListener("resize", layoutGallery);
+  if (matchMedia("(pointer: coarse)").matches) setupRotation();
   new ResizeObserver(() => {
     // Ignore height changes caused by placing the tiles.
     if (gallery.clientWidth !== layoutWidth)
@@ -75,6 +76,35 @@ function preparePhoto(image) {
     image.addEventListener("load", decode, { once: true });
     image.addEventListener("error", reveal, { once: true });
   }
+}
+
+function setupRotation() {
+  const landscape = matchMedia("(orientation: landscape)");
+  const root = document.documentElement;
+  let frame;
+
+  // On iPhone the layout can turn before the device angle and final height arrive.
+  landscape.addEventListener("change", () => {
+    cancelAnimationFrame(frame);
+    const deadline = performance.now() + 600;
+    function settle() {
+      const angle = window.orientation ?? screen.orientation?.angle;
+      if (
+        angle != null &&
+        landscape.matches !== (Math.abs(angle) % 180 === 90) &&
+        performance.now() < deadline
+      ) {
+        root.classList.add("rotating");
+        frame = requestAnimationFrame(settle);
+      } else if (root.classList.contains("rotating")) {
+        frame = requestAnimationFrame(() => {
+          root.classList.remove("rotating");
+          layoutGallery();
+        });
+      }
+    }
+    settle();
+  });
 }
 
 function layoutGallery() {
