@@ -379,6 +379,13 @@ function setupViewer() {
     if (current?.dataset.verse && !pending) selectPhoto(current, true);
   }
 
+  function dismiss(event) {
+    event.preventDefault();
+    if (event.repeat) return;
+    if (history.state?.poem) history.back();
+    else selectPhoto(null);
+  }
+
   function showPrevious() {
     if (current?.previousElementSibling)
       selectPhoto(current.previousElementSibling);
@@ -412,15 +419,13 @@ function setupViewer() {
 
   eye.addEventListener("click", readPoem);
   close.addEventListener("click", () => selectPhoto(null));
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    if (history.state?.poem) history.back();
-    else selectPhoto(null);
-  });
+  dialog.addEventListener("cancel", dismiss);
   previous.addEventListener("click", showPrevious);
   next.addEventListener("click", showNext);
   setupSwipe(dialog, (step) => (step < 0 ? showPrevious() : showNext()));
   dialog.addEventListener("keydown", (event) => {
+    // A second Escape can trigger a non-cancelable dialog cancel event.
+    if (event.key === "Escape") return dismiss(event);
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     if (event.key === "ArrowLeft") showPrevious();
