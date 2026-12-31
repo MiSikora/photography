@@ -265,7 +265,33 @@ function setupViewer() {
     else if (wasReading) eye.focus({ preventScroll: true });
   }
 
-  async function showPhoto(tile, reading = false) {
+  function createScene(tile) {
+    const incoming = document.createElement("div");
+    incoming.className = "scene";
+    incoming.innerHTML = '<div class="stage"><div class="picture"></div></div>';
+    incoming.style.setProperty(
+      "--aspect",
+      tile.style.getPropertyValue("--ratio"),
+    );
+    if (tile.dataset.verse) {
+      const picture = incoming.querySelector(".picture");
+      bindHover(picture);
+      picture.onclick = readPoem;
+
+      const poem = document.createElement("button");
+      poem.className = "poem leaf";
+      poem.inert = true;
+      poem.lang = "pl";
+      poem.textContent = tile.dataset.verse;
+      poem.onclick = () => history.back();
+      incoming.append(poem);
+    }
+    dialog.append(incoming);
+    return { incoming, ready: displayPhoto(tile, incoming) };
+  }
+
+  async function showPhoto(tile, reading = false, preview) {
+    cancelSwipe();
     if (!tile && !current) return;
     if (tile && tile === current && !pending) {
       showPoem(reading);
@@ -318,30 +344,10 @@ function setupViewer() {
     next.setAttribute("aria-disabled", !tile.nextElementSibling);
     const opening = !dialog.open;
     if (opening) dialog.showModal();
-    const incoming = document.createElement("div");
-    incoming.className = "scene";
-    incoming.innerHTML = '<div class="stage"><div class="picture"></div></div>';
-    incoming.style.setProperty(
-      "--aspect",
-      tile.style.getPropertyValue("--ratio"),
-    );
-    if (tile.dataset.verse) {
-      const picture = incoming.querySelector(".picture");
-      bindHover(picture);
-      picture.onclick = readPoem;
-
-      const poem = document.createElement("button");
-      poem.className = "poem leaf";
-      poem.inert = true;
-      poem.lang = "pl";
-      poem.textContent = tile.dataset.verse;
-      poem.onclick = () => history.back();
-      incoming.append(poem);
-    }
-    dialog.append(incoming);
-    const ready = displayPhoto(tile, incoming);
+    const { incoming, ready } = preview ?? createScene(tile);
+    incoming.inert = false;
     const outgoing = scene;
-    if (!opening && motion.matches) {
+    if (!opening && !preview && motion.matches) {
       pending = incoming;
       incoming.style.visibility = "hidden";
       await ready;
@@ -362,7 +368,7 @@ function setupViewer() {
     if (opening) return;
     if (outgoing.contains(document.activeElement))
       close.focus({ preventScroll: true });
-    if (!motion.matches) {
+    if (preview || !motion.matches) {
       outgoing.remove();
       return;
     }
@@ -422,7 +428,21 @@ function setupViewer() {
   dialog.addEventListener("cancel", dismiss);
   previous.addEventListener("click", showPrevious);
   next.addEventListener("click", showNext);
-  setupSwipe(dialog, (step) => (step < 0 ? showPrevious() : showNext()));
+  const cancelSwipe = setupSwipe(dialog, motion, (step) => {
+    if (!current || pending) return;
+    const tile =
+      step < 0 ? current.previousElementSibling : current.nextElementSibling;
+    if (!tile) return;
+    const preview = createScene(tile);
+    preview.incoming.inert = true;
+    return {
+      // Translating the scene itself would resize its full-screen glow and poem.
+      current: scene.children,
+      incoming: preview.incoming.children,
+      commit: () => selectPhoto(tile, false, preview),
+      discard: () => preview.incoming.remove(),
+    };
+  });
   dialog.addEventListener("keydown", (event) => {
     // A second Escape can trigger a non-cancelable dialog cancel event.
     if (event.key === "Escape") return dismiss(event);

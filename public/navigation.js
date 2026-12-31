@@ -1,30 +1,85 @@
-export function setupSwipe(dialog, move) {
-  let origin = null;
+export function setupSwipe(dialog, motion, preview) {
+  let drag;
+
+  function reset(commit = false) {
+    const pair = drag?.pair;
+    drag = null;
+    if (!pair) return;
+    for (const animation of pair.animations ?? []) animation.cancel();
+    for (const node of [...pair.current, ...pair.incoming])
+      node.style.translate = "";
+    if (commit) pair.commit();
+    else pair.discard();
+  }
+
+  function track(touch) {
+    const dx = touch.clientX - drag.origin.clientX;
+    const dy = touch.clientY - drag.origin.clientY;
+    const horizontal = Math.abs(dx) >= 1.5 * Math.abs(dy);
+    if (!drag.pair && (!horizontal || Math.abs(dx) < 8)) return false;
+    const step = dx === 0 ? drag.step : dx < 0 ? 1 : -1;
+    if (step !== drag.step) {
+      const { origin } = drag;
+      reset();
+      const pair = preview(step);
+      if (pair) pair.offset = step * dialog.clientWidth;
+      drag = { origin, step, pair };
+    }
+    const { pair } = drag;
+    if (pair) {
+      for (const node of pair.current) node.style.translate = dx + "px";
+      for (const node of pair.incoming)
+        node.style.translate = dx + pair.offset + "px";
+    }
+    return horizontal && Math.abs(dx) >= 48;
+  }
+
   dialog.addEventListener(
     "touchstart",
     (event) => {
-      origin =
-        event.touches.length === 1 && !(window.visualViewport?.scale > 1)
-          ? event.touches[0]
-          : null;
+      reset(!!drag?.pair?.committing);
+      if (event.touches.length === 1 && !(window.visualViewport?.scale > 1))
+        drag = { origin: event.touches[0] };
     },
     { passive: true },
   );
-  dialog.addEventListener("touchcancel", () => {
-    origin = null;
-  });
+  dialog.addEventListener("touchcancel", () => reset());
+  dialog.addEventListener(
+    "touchmove",
+    (event) => {
+      if (!drag || drag.pair?.animations) return;
+      if (event.touches.length !== 1 || window.visualViewport?.scale > 1)
+        return reset();
+      track(event.touches[0]);
+    },
+    { passive: true },
+  );
   dialog.addEventListener("touchend", (event) => {
-    const start = origin;
-    origin = null;
-    if (!start || event.touches.length || window.visualViewport?.scale > 1)
-      return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - start.clientX;
-    const dy = end.clientY - start.clientY;
-    if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-    event.preventDefault();
-    move(dx < 0 ? 1 : -1);
+    if (!drag || drag.pair?.animations) return;
+    if (event.touches.length || window.visualViewport?.scale > 1)
+      return reset();
+    const commit = track(event.changedTouches[0]);
+    const { pair } = drag;
+    if (commit || pair) event.preventDefault();
+    if (!pair || !motion.matches) return reset(commit);
+    pair.committing = commit;
+    pair.animations = [];
+    function settle(nodes, to) {
+      for (const node of nodes) {
+        const animation = node.animate(
+          [{ translate: node.style.translate }, { translate: to + "px" }],
+          { duration: 220, easing: "ease-out", fill: "forwards" },
+        );
+        pair.animations.push(animation);
+      }
+    }
+    settle(pair.current, commit ? -pair.offset : 0);
+    settle(pair.incoming, commit ? 0 : pair.offset);
+    pair.animations[0].onfinish = () => {
+      if (drag?.pair === pair) reset(commit);
+    };
   });
+  return () => reset();
 }
 
 export function isPlainClick(event) {
@@ -123,7 +178,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     return focus;
   }
 
-  function selectPhoto(tile, poem = false) {
+  function selectPhoto(tile, poem = false, preview) {
     if (poem) {
       history.pushState(
         { ...history.state, poem: tile.dataset.photo },
@@ -135,7 +190,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
     }
     if (history.state?.poem) {
       if (!tile && history.state.fromGallery) return history.go(-2);
-      afterPoem = tile;
+      afterPoem = { tile, preview };
       return history.back();
     }
     if (!tile && history.state?.fromGallery) return history.back();
@@ -147,7 +202,7 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
       history.pushState({ fromGallery: true, theme }, "", url);
     } else history.replaceState(history.state, "", url);
     refreshFavicon();
-    showPhoto(tile);
+    showPhoto(tile, false, preview);
   }
 
   function fadeEdges() {
@@ -160,9 +215,9 @@ export function setupNavigation(tiles, showTheme, showPhoto) {
 
   window.addEventListener("popstate", () => {
     if (afterPoem === undefined) return update();
-    const tile = afterPoem;
+    const { tile, preview } = afterPoem;
     afterPoem = undefined;
-    selectPhoto(tile);
+    selectPhoto(tile, false, preview);
   });
   if (history.state?.poem) history.back();
   else update();

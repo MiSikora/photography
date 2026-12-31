@@ -147,6 +147,9 @@
   outline: none;
 }
 .epilogue[inert] {
+  transition: none;
+}
+.epilogue[inert]:not(.swiped) {
   opacity: 0;
 }
 .epilogue > div {
@@ -239,7 +242,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .epilogue:not([inert]) > div {
+  .epilogue:not([inert], .swiped) > div {
     animation: ink 1100ms 330ms ease-out backwards;
   }
   .reader .leave {
@@ -269,7 +272,7 @@
   .words strong {
     animation: ink var(--hint-duration) ease-out;
   }
-  .page {
+  .page:not(.swiped) {
     animation: ink 730ms 170ms cubic-bezier(0.22, 0.62, 0.3, 1) backwards;
   }
   @keyframes ink {

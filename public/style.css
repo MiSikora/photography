@@ -532,3 +532,8 @@ button:focus-visible > svg {
   height: 100dvh;
   object-fit: contain;
 }
+
+.viewer,
+.reader {
+  touch-action: pan-y pinch-zoom;
+}

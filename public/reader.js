@@ -116,27 +116,36 @@ export function setupReader(entries, motion) {
       : catalog.get(selection[index]).dataset.verse;
   }
 
-  async function load(position) {
-    const tile = catalog.get(selection[position]);
-    if (!tile || closing) return;
-    epilogue.inert = true;
-    turn.inert = false;
-    index = position;
-    finished = false;
-    save();
-    const previous = page;
-    page = document.createElement("span");
+  function createPage(tile) {
+    const page = document.createElement("span");
     page.className = "page";
     page.setAttribute("aria-hidden", "true");
     page.innerHTML =
       '<span class="print"></span><span class="leaf" lang="pl"><span class="words"><span></span></span></span>';
     const words = page.querySelector(".words");
     words.firstElementChild.textContent = tile.dataset.verse;
+    turn.append(page);
+    return page;
+  }
+
+  async function load(position, preview) {
+    cancelSwipe();
+    const tile = catalog.get(selection[position]);
+    if (!tile || closing) return;
+    epilogue.classList.remove("swiped");
+    epilogue.inert = true;
+    turn.inert = false;
+    index = position;
+    finished = false;
+    save();
+    const previous = page;
+    page = preview ?? createPage(tile);
+    page.inert = false;
+    const words = page.querySelector(".words");
     hideHint();
     if (!discovered) hintTimer = setTimeout(() => words.append(hint), 3000);
-    turn.append(page);
     if (previous) {
-      if (motion.matches) {
+      if (!preview && motion.matches) {
         const fade = previous.animate(
           [
             { opacity: getComputedStyle(previous).opacity },
@@ -195,7 +204,7 @@ export function setupReader(entries, motion) {
     const background = glow(image, layer);
     reader.insertBefore(background, turn);
     const clear = () => old.forEach((node) => node.remove());
-    if (motion.matches)
+    if (!preview && motion.matches)
       background.animate([{ opacity: 0 }, { opacity: 1 }], 620).onfinish =
         clear;
     else clear();
@@ -227,6 +236,7 @@ export function setupReader(entries, motion) {
 
   async function close() {
     if (!reader.open || closing) return;
+    cancelSwipe();
     closing = true;
     hideHint();
     setGalleryHidden(false);
@@ -237,6 +247,7 @@ export function setupReader(entries, motion) {
       ).finished;
     }
     reader.close();
+    epilogue.classList.remove("swiped");
     clearPage();
     closing = false;
     if (history.state?.reader) open();
@@ -249,7 +260,6 @@ export function setupReader(entries, motion) {
   window.addEventListener("popstate", () =>
     history.state?.reader ? open() : close(),
   );
-  if (history.state?.reader) open();
   leave.onpointermove = (event) => {
     if (event.pointerType === "mouse") leave.classList.add("hovering");
   };
@@ -258,9 +268,14 @@ export function setupReader(entries, motion) {
     if (!closing && history.state?.reader) history.back();
   };
   reader.oncancel = (event) => event.preventDefault();
-  function move(step) {
-    if (!discovered || closing || !epilogue.inert) return;
-    if (index + step !== selection.length) return load(index + step);
+  function canMove() {
+    return discovered && !closing && epilogue.inert;
+  }
+
+  function move(step, preview) {
+    if (!canMove()) return;
+    if (index + step !== selection.length) return load(index + step, preview);
+    cancelSwipe();
     showEpilogue();
   }
 
@@ -283,7 +298,25 @@ export function setupReader(entries, motion) {
   };
   back.onclick = () => move(-1);
   next.onclick = () => move(1);
-  setupSwipe(reader, move);
+  const cancelSwipe = setupSwipe(reader, motion, (step) => {
+    if (!canMove() || index + step < 0) return;
+    const incoming =
+      index + step === selection.length
+        ? epilogue
+        : createPage(catalog.get(selection[index + step]));
+    incoming.inert = true;
+    incoming.classList.add("swiped");
+    return {
+      current: [page],
+      incoming: [incoming],
+      commit: () => move(step, incoming),
+      discard: () => {
+        if (incoming === epilogue) incoming.classList.remove("swiped");
+        else incoming.remove();
+      },
+    };
+  });
+  if (history.state?.reader) open();
   reader.onkeydown = (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
