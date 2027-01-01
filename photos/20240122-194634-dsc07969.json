@@ -15,6 +15,21 @@
     "Colors|Orange"
   ],
   "id": "20240122-194634-dsc07969",
+  "mini": {
+    "accent": {
+      "color": [
+        117,
+        157,
+        200
+      ],
+      "opacity": 30,
+      "radius": 65.75,
+      "x": 82.1,
+      "y": 42.9
+    },
+    "brightness": 48,
+    "saturation": 134
+  },
   "revision": "3388f2121b2b49b3fff57a5d",
   "topics": [
     "Blue",

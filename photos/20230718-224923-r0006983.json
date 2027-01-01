@@ -11,6 +11,21 @@
     "Motifs|Match"
   ],
   "id": "20230718-224923-r0006983",
+  "mini": {
+    "accent": {
+      "color": [
+        154,
+        9,
+        36
+      ],
+      "opacity": 23,
+      "radius": 65.75,
+      "x": 5.5,
+      "y": 13.5
+    },
+    "brightness": 48,
+    "saturation": 132
+  },
   "revision": "124d315ea7c9053d118a4a5f",
   "topics": [
     "Solo",

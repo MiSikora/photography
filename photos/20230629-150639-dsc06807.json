@@ -11,6 +11,21 @@
     "Colors|Blue"
   ],
   "id": "20230629-150639-dsc06807",
+  "mini": {
+    "accent": {
+      "color": [
+        221,
+        106,
+        17
+      ],
+      "opacity": 29,
+      "radius": 65.75,
+      "x": 68.4,
+      "y": 49.4
+    },
+    "brightness": 48,
+    "saturation": 118
+  },
   "revision": "8c2f29e07bf7f8e34c9665a3",
   "topics": [
     "Trace",

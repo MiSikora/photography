@@ -12,6 +12,21 @@
     "People|Solo"
   ],
   "id": "20230426-110523-dsc03125",
+  "mini": {
+    "accent": {
+      "color": [
+        3,
+        142,
+        77
+      ],
+      "opacity": 54,
+      "radius": 82,
+      "x": 49.8,
+      "y": 67.3
+    },
+    "brightness": 48,
+    "saturation": 136
+  },
   "revision": "1b7eaffdc68df4e15c9a47a4",
   "topics": [
     "Green",

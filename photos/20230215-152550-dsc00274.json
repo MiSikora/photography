@@ -10,6 +10,21 @@
     "People|Pair"
   ],
   "id": "20230215-152550-dsc00274",
+  "mini": {
+    "accent": {
+      "color": [
+        107,
+        159,
+        213
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 43.5,
+      "y": 16.3
+    },
+    "brightness": 48,
+    "saturation": 119
+  },
   "revision": "48482cb4bc93fc007bf932d0",
   "topics": [
     "Blue",

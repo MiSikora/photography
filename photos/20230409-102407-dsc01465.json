@@ -7,6 +7,21 @@
     "Motifs"
   ],
   "id": "20230409-102407-dsc01465",
+  "mini": {
+    "accent": {
+      "color": [
+        215,
+        153,
+        108
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 49.1,
+      "y": 63.6
+    },
+    "brightness": 46,
+    "saturation": 117
+  },
   "revision": "0b95db1bad833b4a4c315911",
   "topics": [
     "Orange",

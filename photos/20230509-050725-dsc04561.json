@@ -10,6 +10,21 @@
     "Motifs|Frame"
   ],
   "id": "20230509-050725-dsc04561",
+  "mini": {
+    "accent": {
+      "color": [
+        198,
+        84,
+        112
+      ],
+      "opacity": 54,
+      "radius": 82,
+      "x": 62.8,
+      "y": 44
+    },
+    "brightness": 48,
+    "saturation": 139
+  },
   "revision": "8452520a846b98d60944a29e",
   "topics": [
     "Red",

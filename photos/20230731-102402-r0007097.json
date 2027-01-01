@@ -12,6 +12,21 @@
     "People|Pair"
   ],
   "id": "20230731-102402-r0007097",
+  "mini": {
+    "accent": {
+      "color": [
+        107,
+        169,
+        200
+      ],
+      "opacity": 44,
+      "radius": 65.75,
+      "x": 49.5,
+      "y": 32.7
+    },
+    "brightness": 48,
+    "saturation": 116
+  },
   "revision": "61dfd005ba2faee85382a484",
   "topics": [
     "Geometry",

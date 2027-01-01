@@ -10,6 +10,21 @@
     "People|Solo"
   ],
   "id": "20230725-201432-r0007068",
+  "mini": {
+    "accent": {
+      "color": [
+        196,
+        168,
+        122
+      ],
+      "opacity": 28,
+      "radius": 65.75,
+      "x": 36.2,
+      "y": 73
+    },
+    "brightness": 48,
+    "saturation": 130
+  },
   "revision": "63146895b7eadfa016a0e150",
   "topics": [
     "Red",

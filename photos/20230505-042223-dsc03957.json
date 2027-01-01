@@ -7,6 +7,21 @@
     "Motifs|Space"
   ],
   "id": "20230505-042223-dsc03957",
+  "mini": {
+    "accent": {
+      "color": [
+        160,
+        50,
+        84
+      ],
+      "opacity": 27,
+      "radius": 65.75,
+      "x": 62,
+      "y": 67.6
+    },
+    "brightness": 48,
+    "saturation": 135
+  },
   "revision": "2339d699d3122a75e673c8b1",
   "topics": [
     "Repetition",

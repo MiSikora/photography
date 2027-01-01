@@ -11,6 +11,21 @@
     "Motifs|Space"
   ],
   "id": "20231218-111338-dsc07813",
+  "mini": {
+    "accent": {
+      "color": [
+        100,
+        159,
+        230
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 29.5,
+      "y": 31.2
+    },
+    "brightness": 48,
+    "saturation": 116
+  },
   "revision": "0bada6d44345102529b4f2ca",
   "topics": [
     "Blue",

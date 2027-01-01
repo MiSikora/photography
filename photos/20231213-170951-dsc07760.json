@@ -9,6 +9,21 @@
     "Motifs|Blur"
   ],
   "id": "20231213-170951-dsc07760",
+  "mini": {
+    "accent": {
+      "color": [
+        88,
+        65,
+        62
+      ],
+      "opacity": 25,
+      "radius": 65.75,
+      "x": 72.3,
+      "y": 68.1
+    },
+    "brightness": 48,
+    "saturation": 138
+  },
   "revision": "92ea21d6c08b34ba993cf237",
   "topics": [
     "Solo",

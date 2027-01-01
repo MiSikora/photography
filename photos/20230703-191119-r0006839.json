@@ -11,6 +11,21 @@
     "Motifs|Dream"
   ],
   "id": "20230703-191119-r0006839",
+  "mini": {
+    "accent": {
+      "color": [
+        100,
+        76,
+        50
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 52.6,
+      "y": 45.9
+    },
+    "brightness": 48,
+    "saturation": 127
+  },
   "revision": "2a71d6ab9482d889047577f0",
   "topics": [
     "Orange",

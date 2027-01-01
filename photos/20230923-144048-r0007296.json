@@ -13,6 +13,21 @@
     "Motifs|Blur"
   ],
   "id": "20230923-144048-r0007296",
+  "mini": {
+    "accent": {
+      "color": [
+        82,
+        111,
+        142
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 56.1,
+      "y": 34.9
+    },
+    "brightness": 48,
+    "saturation": 119
+  },
   "revision": "b1415d21bf013fe066c176ab",
   "topics": [
     "Blue",

@@ -18,5 +18,20 @@
       "width": 1440,
       "height": 960
     }
-  ]
+  ],
+  "mini": {
+    "accent": {
+      "color": [
+        240,
+        193,
+        75
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 48.9,
+      "y": 48.9
+    },
+    "brightness": 43,
+    "saturation": 105
+  }
 }

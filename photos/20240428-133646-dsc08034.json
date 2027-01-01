@@ -10,6 +10,10 @@
     "People|Solo"
   ],
   "id": "20240428-133646-dsc08034",
+  "mini": {
+    "brightness": 48,
+    "saturation": 100
+  },
   "revision": "a1931c0d02d38006ee20366d",
   "topics": [
     "Frame",

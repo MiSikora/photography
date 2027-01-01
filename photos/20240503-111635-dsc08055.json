@@ -13,6 +13,21 @@
     "Colors|White"
   ],
   "id": "20240503-111635-dsc08055",
+  "mini": {
+    "accent": {
+      "color": [
+        141,
+        2,
+        2
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 37.8,
+      "y": 63.2
+    },
+    "brightness": 48,
+    "saturation": 105
+  },
   "revision": "769e1d852c6e7c9951a015c5",
   "topics": [
     "Gesture",

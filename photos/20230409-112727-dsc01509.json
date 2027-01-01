@@ -9,6 +9,21 @@
     "People|Solo"
   ],
   "id": "20230409-112727-dsc01509",
+  "mini": {
+    "accent": {
+      "color": [
+        90,
+        178,
+        217
+      ],
+      "opacity": 23,
+      "radius": 65.75,
+      "x": 58.3,
+      "y": 18.2
+    },
+    "brightness": 48,
+    "saturation": 131
+  },
   "revision": "62eb2daa906a6bda33e29432",
   "topics": [
     "Nightlife",

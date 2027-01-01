@@ -27,6 +27,10 @@ export function mediaKey(photo, variant) {
   return `${photo.id}/${photo.revision}/${variant.width}.jpg`;
 }
 
+export function miniKey(photo) {
+  return `${photo.id}/${photo.revision}/mini-v1.webp`;
+}
+
 export function glowKey(photo) {
   return `${photo.id}/${photo.revision}/glow-v1.webp`;
 }
@@ -70,8 +74,27 @@ async function readPhoto(directory, file) {
       throw new Error(`Invalid ${field} in ${path}`);
   }
 
+  if (photo.mini !== undefined && !validMini(photo.mini))
+    throw new Error(`Invalid background parameters in ${path}`);
   validateDimensions(photo.variants, path);
   return photo;
+}
+
+function validMini(mini) {
+  const within = (value, max) =>
+    Number.isFinite(value) && value >= 0 && value <= max;
+  if (!within(mini?.brightness, 100) || !within(mini.saturation, 140))
+    return false;
+  const { accent } = mini;
+  if (accent === undefined) return true;
+  return (
+    Array.isArray(accent?.color) &&
+    accent.color.length === 3 &&
+    accent.color.every((channel) => within(channel, 255)) &&
+    [accent.opacity, accent.radius, accent.x, accent.y].every((value) =>
+      within(value, 100),
+    )
+  );
 }
 
 function validateDimensions(variants, path) {

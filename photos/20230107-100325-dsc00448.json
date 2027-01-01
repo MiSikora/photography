@@ -9,6 +9,21 @@
     "Motifs|Shadow"
   ],
   "id": "20230107-100325-dsc00448",
+  "mini": {
+    "accent": {
+      "color": [
+        144,
+        70,
+        58
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 41.2,
+      "y": 45.5
+    },
+    "brightness": 48,
+    "saturation": 105
+  },
   "revision": "746eb6717de77bad77b113b5",
   "topics": [
     "Red",

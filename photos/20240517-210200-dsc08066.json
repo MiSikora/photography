@@ -13,6 +13,21 @@
     "People|Gesture"
   ],
   "id": "20240517-210200-dsc08066",
+  "mini": {
+    "accent": {
+      "color": [
+        154,
+        20,
+        15
+      ],
+      "opacity": 45,
+      "radius": 65.75,
+      "x": 54.7,
+      "y": 42.3
+    },
+    "brightness": 48,
+    "saturation": 105
+  },
   "revision": "106e8a5501763faa6b4f0b10",
   "topics": [
     "Red",

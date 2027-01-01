@@ -11,6 +11,21 @@
     "People|Glimpse"
   ],
   "id": "20230506-113522-dsc04311",
+  "mini": {
+    "accent": {
+      "color": [
+        215,
+        164,
+        4
+      ],
+      "opacity": 31,
+      "radius": 65.75,
+      "x": 86.4,
+      "y": 58.7
+    },
+    "brightness": 48,
+    "saturation": 125
+  },
   "revision": "9e64086149562911eeb257db",
   "topics": [
     "Yellow",

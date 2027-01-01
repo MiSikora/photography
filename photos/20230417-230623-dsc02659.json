@@ -7,6 +7,21 @@
     "Motifs|Repetition"
   ],
   "id": "20230417-230623-dsc02659",
+  "mini": {
+    "accent": {
+      "color": [
+        206,
+        91,
+        117
+      ],
+      "opacity": 26,
+      "radius": 65.75,
+      "x": 68.5,
+      "y": 59.8
+    },
+    "brightness": 48,
+    "saturation": 131
+  },
   "revision": "f4723ea601d6c70db686b651",
   "topics": [
     "Shadow",
