@@ -406,6 +406,15 @@ button:focus-visible > svg {
   filter: saturate(var(--saturation)) blur(9.9vmin);
 }
 
+.backdrop > div:has(canvas) {
+  filter: saturate(var(--saturation));
+}
+
+.backdrop img:has(+ canvas) {
+  display: none;
+}
+
+.backdrop canvas,
 .backdrop img {
   width: 100%;
   height: 100%;
