@@ -80,7 +80,10 @@ export function runSheet(argv) {
   const width = px(400),
     height = px(300);
   const cell = px(120);
+  // Skip redundant EXIF dimensions. TIFF orientation and ICC use separate tags.
+  const readOptions = ["-define", "tiff:exif-properties=false"];
   const args = [
+    ...readOptions,
     "-size",
     width + "x" + height,
     "xc:white",
@@ -112,9 +115,13 @@ export function runSheet(argv) {
     } else if (!/\bicc\b/i.test(tags)) {
       errors.push(`${file}: missing ICC profile`);
     } else {
-      const embedded = execFileSync("magick", [source, "icc:-"], {
-        maxBuffer: 32 * 1024 * 1024,
-      });
+      const embedded = execFileSync(
+        "magick",
+        [...readOptions, source, "icc:-"],
+        {
+          maxBuffer: 32 * 1024 * 1024,
+        },
+      );
       if (!embedded.equals(expected)) {
         errors.push(
           `${file}: ${description || "unknown ICC profile"} (different ICC data)`,
