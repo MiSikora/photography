@@ -13,7 +13,8 @@
     "preview": "node scripts/preview.mjs",
     "preview:demo": "node scripts/preview.mjs --demo",
     "photo:add": "node scripts/photography.mjs add",
-    "photo:upload": "node scripts/upload.mjs"
+    "photo:upload": "node scripts/upload.mjs",
+    "print:sheet": "node scripts/photography.mjs sheet"
   },
   "devDependencies": {
     "prettier": "3.10.3"

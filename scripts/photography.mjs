@@ -10,17 +10,42 @@ import { readCatalog } from "./catalog.mjs";
 import { isRemoteSource } from "./storage.mjs";
 import { addPhotos } from "./add.mjs";
 import { publish } from "./publish.mjs";
+import { runSheet } from "./print-sheet.mjs";
 
 const usage = `Usage:
+  photo sheet -i dir -o out.tif Create a print sheet from six images
   photo add [path]              Upload a JPEG or the JPEGs in a folder to R2
   photo add path --dry-run      Preview uploads and catalog changes
   photo edit                    Open Photography to edit stars, alt text and verses
   photo remove [id]             Remove a photo from the gallery
   photo publish [--dry-run]     Build, commit metadata and push trunk
 
-Matching photo IDs update automatically. Folders skip hidden files and subfolders.
-Use --id with a single JPEG only.
-Edit gallery.config.json to choose gallery themes.`;
+Run photo <command> --help for details.`;
+
+const commandHelp = {
+  add: `photo add [path] [--id ID] [--dry-run]
+
+Import a JPEG or folder. Originals are private on R2. Public copies become
+available immediately. Folders skip hidden files and subfolders.
+Matching IDs update automatically and preserve stars, alt text and verses.
+
+  --id ID    Set the ID for a single JPEG.
+  --dry-run  Preview uploads and catalog changes.`,
+  edit: `photo edit
+
+Open Photography to edit stars, alt text and verses. Review & Sync saves locally.
+In Before You See, filter by With verse or Without verse. Enter a short Polish
+text in Verse. Sync preserves line breaks. Clear the field to remove the photo
+from the reader. The gallery shows the eye when any photo has a verse.`,
+  remove: `photo remove [id]
+
+Choose a photo or specify its ID. Confirm to remove it from the local catalog.
+Public copies remain accessible on R2. Run photo publish to update the gallery.`,
+  publish: `photo publish [--dry-run]
+
+Build the gallery, commit metadata and push trunk. All photo keywords are public.
+Use --dry-run to preview changes.`,
+};
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
@@ -29,6 +54,14 @@ async function main() {
     return;
   }
 
+  if (command === "sheet") return runSheet(args);
+  if (Object.hasOwn(commandHelp, command)) {
+    for (const arg of args) {
+      if (arg === "--") break;
+      if (arg === "-h" || arg === "--help")
+        return console.log(commandHelp[command]);
+    }
+  }
   const cwd = process.cwd();
   process.chdir(resolve(import.meta.dirname, ".."));
 

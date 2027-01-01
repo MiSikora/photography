@@ -15,26 +15,18 @@ Open the [local gallery](http://127.0.0.1:4173/photography/). Choose themes in [
 
 ## Manage photos
 
-Install ImageMagick 7 with WebP support and ExifTool. The Mac editor requires macOS 15 or later and Swift 6.
+Use `photo` to import photos and publish the gallery. In the Mac app, edit stars, alt text and verses, then choose **Review & Sync** to save changes locally.
+
+**Importing makes web copies public immediately.** Originals stay private. Publishing updates the gallery with your saved changes.
+
+To install the CLI and Mac app, run these commands from the repository root.
 
 ```sh
 npm run install:cli
 make -C app install
-git config --local core.hooksPath .githooks
 ```
 
-For R2 access, set `PHOTOGRAPHY_R2_ENDPOINT`, `PHOTOGRAPHY_R2_ACCESS_KEY_ID`, and `PHOTOGRAPHY_R2_SECRET_ACCESS_KEY`.
-
-| Command             | Action                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| `photo add <path>`  | Import a JPEG or folder. Upload originals privately and public copies immediately. |
-| `photo edit`        | Edit stars, alt text and verses. **Review & Sync** saves locally.                  |
-| `photo remove [id]` | Remove a photo from the gallery. Public copies remain accessible.                  |
-| `photo publish`     | Publish the gallery and all photo keywords.                                        |
-
-In **Before You See**, filter photos by **With verse** or **Without verse**. Write a short Polish text in **Verse**. Sync saves it in the photo’s optional `verse` field and preserves line breaks. Clear the field to remove the photo from the reader. The eye appears in the gallery when at least one photo has a verse.
-
-Repeat imports preserve stars, alt text and verses. Use `--dry-run` with `add` or `publish` to preview changes.
+Run `photo --help` to explore the available commands.
 
 ## Licenses
 
