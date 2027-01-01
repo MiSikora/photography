@@ -13,6 +13,7 @@ import { publish } from "./publish.mjs";
 import { runSheet } from "./print-sheet.mjs";
 
 const usage = `Usage:
+  photo backup [status|restore] Back up or restore photos and the Capture One catalog
   photo sheet -i dir -o out.tif Create a print sheet from six images
   photo add [path]              Upload a JPEG or the JPEGs in a folder to R2
   photo add path --dry-run      Preview uploads and catalog changes
@@ -54,6 +55,10 @@ async function main() {
     return;
   }
 
+  if (command === "backup") {
+    const { runBackup } = await import("./backup.mjs");
+    return runBackup(args);
+  }
   if (command === "sheet") return runSheet(args);
   if (Object.hasOwn(commandHelp, command)) {
     for (const arg of args) {
