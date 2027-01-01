@@ -29,7 +29,7 @@
   "posy_reveal": { "pl": "Pokaż zdjęcie", "en": "Reveal photograph" },
   "posy_finish": { "pl": "Zakończ czytanie", "en": "Finish reading" },
   "posy_hint": { "pl": "dotknij mnie", "en": "touch me" },
-  "posy_end": { "pl": "pobite gary", "en": "game over" },
+  "posy_end": { "pl": "pobite gary", "en": "time’s up" },
   "posy_next": { "pl": "jeszcze raz", "en": "go again" },
   "posy_retry": {
     "pl": "Spróbuj ponownie wczytać zdjęcie",
