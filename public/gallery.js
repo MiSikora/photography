@@ -1,5 +1,5 @@
 import { createEye } from "./eye.js";
-import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
+import { backdrop, loadMini, setGalleryHidden } from "./backdrop.js";
 import { localize, localizePage } from "./language.js";
 import { layoutPhotos } from "./layout.js";
 import { setupNavigation, isPlainClick, setupSwipe } from "./navigation.js";
@@ -157,7 +157,7 @@ function setupPhotoLoading(dialog) {
     const photo = new Image();
     photo.fetchPriority = priority;
     photo.src = tile.querySelector("img").src;
-    const images = { photo, layer: loadGlow(tile) };
+    const images = { photo, mini: loadMini(tile) };
     preloaded.set(tile, images);
     return images;
   }
@@ -194,7 +194,7 @@ function setupPhotoLoading(dialog) {
     }
 
     const thumbnail = tile.querySelector("img");
-    const { photo: loaded, layer } = loadPhoto(tile, "high");
+    const { photo: loaded, mini } = loadPhoto(tile, "high");
     const photo = loaded.isConnected ? loaded.cloneNode() : loaded;
     photo.alt = thumbnail.alt;
 
@@ -212,8 +212,13 @@ function setupPhotoLoading(dialog) {
       visible.src = thumbnail.currentSrc;
     }
     scene.querySelector(".picture").append(visible);
-    const background = glow(thumbnail.naturalWidth ? thumbnail : photo, layer);
-    scene.prepend(background);
+    scene.prepend(
+      backdrop(
+        tile,
+        mini,
+        dialog.querySelector(".scene:not([aria-hidden]) .backdrop"),
+      ),
+    );
 
     try {
       await photo.decode();
@@ -223,7 +228,6 @@ function setupPhotoLoading(dialog) {
     }
     if (!dialog.open || !visible.isConnected) return;
     if (visible !== photo) visible.replaceWith(photo);
-    if (!background.hasChildNodes()) background.replaceWith(glow(photo));
     if (before) loadPhoto(before, "low");
     if (after) loadPhoto(after, "low");
   };
@@ -276,7 +280,7 @@ function setupViewer() {
       ),
     ];
     for (const node of dialog.querySelectorAll(
-      ":scope > button:not(.read-poem), .copy-status, .glow",
+      ":scope > button:not(.read-poem), .copy-status, .backdrop",
     ))
       animations.push(node.animate([{ opacity: 0 }, {}], timing));
     await Promise.allSettled(animations.map((a) => a.finished));
@@ -396,7 +400,6 @@ function setupViewer() {
       else if (!reading) await zoom(tile, true);
       if (!current) return;
     }
-    setGalleryGlow(incoming.querySelector(".glow img"));
     setGalleryHidden(true);
     if (opening) return;
     if (outgoing.contains(document.activeElement))
@@ -408,7 +411,7 @@ function setupViewer() {
     outgoing.inert = true;
     outgoing.setAttribute("aria-hidden", "true");
     const blend = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 260,
+      duration: 320,
       easing: "ease-in-out",
     });
     blend.onfinish = () => outgoing.remove();
@@ -470,7 +473,7 @@ function setupViewer() {
     const preview = createScene(tile);
     preview.incoming.inert = true;
     return {
-      // Translating the scene itself would resize its full-screen glow and poem.
+      // Translating the scene itself would resize its full-screen backdrop and poem.
       current: scene.children,
       incoming: preview.incoming.children,
       commit: () => selectPhoto(tile, false, preview),

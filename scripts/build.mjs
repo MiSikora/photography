@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { base, mediaOrigin } from "./config.mjs";
-import { cache, glowKey, mediaKey, readCatalog } from "./catalog.mjs";
+import { cache, miniKey, mediaKey, readCatalog } from "./catalog.mjs";
 import { writeLocales } from "./locales.mjs";
 import { readThemeMap, selectGallery } from "./themes.mjs";
 import {
@@ -88,18 +88,18 @@ async function writeAssets(staging, hasVerse) {
   const style = await asset("style.css");
   const layout = await asset("layout.js");
   const navigation = await asset("navigation.js");
-  const glow = await asset("glow.js");
+  const backdrop = await asset("backdrop.js");
   const eye = await asset("eye.js");
   const language = await asset("language.js");
   const reader = await asset("reader.js", [
     ["language.js", language],
     ["navigation.js", navigation],
-    ["glow.js", glow],
+    ["backdrop.js", backdrop],
     ["eye.js", eye],
   ]);
   const gallery = await asset("gallery.js", [
     ["language.js", language],
-    ["glow.js", glow],
+    ["backdrop.js", backdrop],
     ["reader.js", reader],
     ["eye.js", eye],
     ["layout.js", layout],
@@ -154,8 +154,8 @@ export async function build({
     );
 
     for (const photo of photos) {
-      if (localMedia !== "demo/media")
-        photo.glowUrl = await imageUrl(glowKey(photo), localMedia, staging);
+      if (photo.mini)
+        photo.miniUrl = await imageUrl(miniKey(photo), localMedia, staging);
       for (const variant of photo.variants) {
         variant.url = await imageUrl(
           mediaKey(photo, variant),

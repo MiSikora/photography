@@ -1,5 +1,5 @@
 import { createEye } from "./eye.js";
-import { glow, loadGlow, setGalleryGlow, setGalleryHidden } from "./glow.js";
+import { backdrop, loadMini, setGalleryHidden } from "./backdrop.js";
 import { localize } from "./language.js";
 import { setupSwipe } from "./navigation.js";
 
@@ -120,6 +120,8 @@ export function setupReader(entries, motion) {
       : catalog.get(selection[index]).dataset.verse;
   }
 
+  let upcoming;
+
   function createPage(tile) {
     const page = document.createElement("span");
     page.className = "page";
@@ -129,10 +131,10 @@ export function setupReader(entries, motion) {
     const words = page.querySelector(".words");
     words.firstElementChild.textContent = tile.dataset.verse;
     turn.append(page);
-    const layer = loadGlow(tile);
-    const background = glow(tile.querySelector("img"), layer);
+    const mini = upcoming?.tile === tile ? upcoming.image : loadMini(tile);
+    const background = backdrop(tile, mini, turn.previousElementSibling);
     reader.insertBefore(background, turn);
-    return { page, background, layer };
+    return { page, background };
   }
 
   async function load(position, preview) {
@@ -146,8 +148,8 @@ export function setupReader(entries, motion) {
     finished = false;
     save();
     const previous = page;
-    const old = reader.querySelectorAll(".glow");
-    const { page: target, background, layer } = preview ?? createPage(tile);
+    const old = reader.querySelectorAll(".backdrop");
+    const { page: target, background } = preview ?? createPage(tile);
     page = target;
     page.inert = false;
     const words = page.querySelector(".words");
@@ -161,7 +163,7 @@ export function setupReader(entries, motion) {
             { opacity: 0, filter: "blur(7px)" },
           ],
           {
-            duration: previous.classList.contains("revealed") ? 400 : 260,
+            duration: 110,
             fill: "forwards",
           },
         );
@@ -182,14 +184,15 @@ export function setupReader(entries, motion) {
     const thumbnail = tile.querySelector("img");
     const image = new Image();
     image.src = thumbnail.src;
-    setGalleryGlow(layer);
     const clear = () => {
       for (const node of old) if (node !== background) node.remove();
     };
     if (!preview && motion.matches)
-      background.animate([{ opacity: 0 }, { opacity: 1 }], 620).onfinish =
+      background.animate([{ opacity: 0 }, { opacity: 1 }], 320).onfinish =
         clear;
     else clear();
+    const following = catalog.get(selection[position + 1]);
+    upcoming = following && { tile: following, image: loadMini(following) };
     image.alt = thumbnail.alt;
     turn.setAttribute("aria-busy", "true");
     let waiting = false;
@@ -216,7 +219,6 @@ export function setupReader(entries, motion) {
     }
     if (target !== page) return;
     target.querySelector(".print").append(image);
-    if (!background.hasChildNodes()) background.append(...glow(image).children);
     turn.removeAttribute("aria-busy");
     if (waiting && !closing) showSide(true);
   }
@@ -237,10 +239,11 @@ export function setupReader(entries, motion) {
   }
 
   function clearPage() {
+    upcoming = null;
     page = null;
     turn.onclick = null;
     turn.replaceChildren();
-    reader.querySelectorAll(".glow").forEach((node) => node.remove());
+    reader.querySelectorAll(".backdrop").forEach((node) => node.remove());
   }
 
   async function close() {
@@ -310,7 +313,7 @@ export function setupReader(entries, motion) {
   next.onclick = () => move(1);
   const cancelSwipe = setupSwipe(reader, motion, (step) => {
     if (!canMove() || index + step < 0) return;
-    const current = [page, ...reader.querySelectorAll(".glow")];
+    const current = [page, ...reader.querySelectorAll(".backdrop")];
     const tile = catalog.get(selection[index + step]);
     const preview = tile && createPage(tile);
     const incoming = preview?.page ?? epilogue;

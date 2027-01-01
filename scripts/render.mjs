@@ -47,11 +47,25 @@ const close = icon("m6 6 12 12M6 18 18 6");
 const previous = icon("M20 12H4m6-6-6 6 6 6");
 const next = icon("M4 12h16m-6-6 6 6-6 6");
 
+function renderBackdrop({ mini, miniUrl }) {
+  if (!miniUrl) return "";
+  const { brightness, saturation, accent } = mini;
+  const params = [brightness, saturation];
+  if (accent)
+    params.push(
+      accent.opacity,
+      accent.radius,
+      ...accent.color,
+      accent.x,
+      accent.y,
+    );
+  return ` data-mini="${escapeHtml(miniUrl)}" data-auto="${JSON.stringify(params)}"`;
+}
+
 function renderTile(photo, index, total) {
   const { variants } = photo;
   const { url, width, height } = variants.at(-1);
   const src = escapeHtml(url);
-  const glow = photo.glowUrl ? ` data-glow="${escapeHtml(photo.glowUrl)}"` : "";
   const verse = photo.verse?.trim()
     ? ` data-verse="${escapeHtml(photo.verse)}"`
     : "";
@@ -63,7 +77,7 @@ function renderTile(photo, index, total) {
   const srcset = variants
     .map((variant) => `${variant.url} ${variant.width}w`)
     .join(", ");
-  return `<a class="tile" data-photo="${escapeHtml(photo.id)}"${verse}${glow} href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
+  return `<a class="tile" data-photo="${escapeHtml(photo.id)}"${verse}${renderBackdrop(photo)} href="${base}/${photo.id}" style="--ratio:${width} / ${height}">
       <img src="${src}" srcset="${escapeHtml(srcset)}"
         sizes="(max-width: 540px) 92vw, 35vw" width="${width}" height="${height}"
         alt="${escapeHtml(alt)}"${photo.alt ? "" : " data-numbered"} loading="${index < 3 ? "eager" : "lazy"}" decoding="async">

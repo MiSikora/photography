@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import {
   copyFile,
   mkdir,
@@ -17,6 +18,7 @@ import {
   cache,
   maxLongEdge,
   mediaKey,
+  miniKey,
   readCatalog,
   savePhoto,
   slugify,
@@ -28,6 +30,7 @@ import {
   isRemoteSource,
   syncVariants,
 } from "./storage.mjs";
+import { generateMini } from "./mini.mjs";
 import { readJpegKeywords } from "./keywords.mjs";
 import { matchThemes, readThemeMap } from "./themes.mjs";
 
@@ -116,8 +119,17 @@ async function planImport(sources, customId) {
   });
 }
 
-function fingerprint({ revision, topics, hierarchicalSubject = [] }, digest) {
-  return JSON.stringify({ digest, revision, topics, hierarchicalSubject });
+function fingerprint(
+  { revision, mini, topics, hierarchicalSubject = [] },
+  digest,
+) {
+  return JSON.stringify({
+    digest,
+    revision,
+    mini,
+    topics,
+    hierarchicalSubject,
+  });
 }
 
 async function importPhoto({ source, id, existing }, dryRun) {
@@ -135,7 +147,11 @@ async function importPhoto({ source, id, existing }, dryRun) {
       const last = await readFile(record, "utf8").catch((error) => {
         if (error.code !== "ENOENT") throw error;
       });
-      if (last === fingerprint(existing, digest))
+      if (
+        existing.mini &&
+        last === fingerprint(existing, digest) &&
+        existsSync(join(cache, miniKey(existing)))
+      )
         return {
           photo: existing,
           archive: "skip",
@@ -156,12 +172,16 @@ async function importPhoto({ source, id, existing }, dryRun) {
       revision: await revisionOf(variants),
       variants: variants.map(({ width, height }) => ({ width, height })),
     };
+    if (!dryRun) await cacheVariants(photo, variants);
+    photo.mini = await generateMini(
+      variants.at(-1).output,
+      dryRun ? join(staging, "mini.webp") : join(cache, miniKey(photo)),
+    );
     const catalog = !existing
       ? "create"
       : fingerprint(photo) === fingerprint(existing)
         ? "skip"
         : "update";
-    if (!dryRun) await cacheVariants(photo, variants);
     const archived = await archiveOriginal(id, digest, input, dryRun);
     const uploads = await syncVariants(photo, dryRun);
     if (!dryRun) {

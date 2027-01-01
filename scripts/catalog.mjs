@@ -31,10 +31,6 @@ export function miniKey(photo) {
   return `${photo.id}/${photo.revision}/mini-v1.webp`;
 }
 
-export function glowKey(photo) {
-  return `${photo.id}/${photo.revision}/glow-v1.webp`;
-}
-
 async function readPhoto(directory, file) {
   const path = join(directory, file);
   const photo = JSON.parse(await readFile(path, "utf8"));

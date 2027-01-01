@@ -7,8 +7,8 @@ import {
   HeadObjectCommand,
 } from "@aws-sdk/client-s3";
 import { archive, gallery } from "./config.mjs";
-import { cache, glowKey, mediaKey } from "./catalog.mjs";
-import { generateGlow } from "./glow.mjs";
+import { cache, mediaKey, miniKey } from "./catalog.mjs";
+import { generateMini } from "./mini.mjs";
 
 function required(name) {
   const value = process.env[name]?.trim();
@@ -104,11 +104,11 @@ async function readVariant(photo, key, dryRun) {
   try {
     return await readFile(path);
   } catch (error) {
-    if (error.code !== "ENOENT" || key !== glowKey(photo)) throw error;
+    if (error.code !== "ENOENT" || key !== miniKey(photo)) throw error;
   }
   const source = join(cache, mediaKey(photo, photo.variants.at(-1)));
   if (dryRun) return readFile(source);
-  await generateGlow(source, path);
+  await generateMini(source, path);
   return readFile(path);
 }
 
@@ -119,7 +119,7 @@ async function uploadMissingVariant(photo, key, dryRun) {
   const uploaded = await putIfMissing({
     ...target,
     Body: await readVariant(photo, key, false),
-    ContentType: key === glowKey(photo) ? "image/webp" : "image/jpeg",
+    ContentType: key === miniKey(photo) ? "image/webp" : "image/jpeg",
     CacheControl: "public,max-age=31536000,immutable",
   });
   if (!uploaded) return;
@@ -129,7 +129,7 @@ async function uploadMissingVariant(photo, key, dryRun) {
 
 export async function syncVariants(photo, dryRun) {
   const keys = photo.variants.map((variant) => mediaKey(photo, variant));
-  keys.push(glowKey(photo));
+  if (photo.mini) keys.push(miniKey(photo));
   const uploaded = await Promise.all(
     keys.map((key) => uploadMissingVariant(photo, key, dryRun)),
   );

@@ -338,19 +338,14 @@ button:focus-visible > svg {
   background: #141414;
 }
 
-.gallery-hidden::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: var(--viewer-glow, none) center / 100% 100%;
-}
-
 .gallery-hidden :is(.frame, .themes) {
   visibility: hidden;
 }
 
-/* Leave the paper or the dialog's backing glow visible during rotation. */
-.rotating :is(.frame, .themes, .viewer, .reader) {
+/* Let the backdrop fill the screen while the viewport settles. */
+.rotating :is(.frame, .themes, .stage, .poem),
+.rotating .viewer > :not(.scene),
+.rotating .reader > :not(.backdrop) {
   opacity: 0;
 }
 
@@ -394,7 +389,7 @@ button:focus-visible > svg {
   pointer-events: none;
 }
 
-.glow {
+.backdrop {
   position: absolute;
   inset: 0;
   background: #141414;
@@ -403,25 +398,23 @@ button:focus-visible > svg {
   z-index: -1;
 }
 
-.glow img {
+.backdrop > div {
+  position: absolute;
+  inset: -15.84%;
+  filter: saturate(var(--saturation)) blur(9.9vmin);
+}
+
+.backdrop img {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.glow canvas {
+.backdrop > div::after {
+  content: "";
   position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  opacity: 0.46;
-  filter: blur(55px) saturate(1.35);
-}
-
-@media (pointer: coarse) {
-  .glow canvas {
-    filter: none;
-  }
+  inset: 0;
+  background: var(--backdrop-accent, none);
 }
 
 .stage {
