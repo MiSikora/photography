@@ -401,6 +401,8 @@ button:focus-visible > svg {
 .backdrop > div {
   position: absolute;
   inset: -15.84%;
+  /* Keep WebKit from repainting the full blur as the viewer fades in. */
+  transform: translateZ(0);
   filter: saturate(var(--saturation)) blur(9.9vmin);
 }
 
