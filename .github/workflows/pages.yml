@@ -2,6 +2,16 @@ name: Photography
 on:
   push:
     branches: [trunk]
+    paths-ignore:
+      - README.md
+      - app/**
+      - scripts/add.mjs
+      - scripts/backup*.mjs
+      - scripts/install-cli.mjs
+      - scripts/photography.mjs
+      - scripts/print-sheet.mjs
+      - scripts/publish.mjs
+      - scripts/upload.mjs
   workflow_dispatch:
 
 permissions:
